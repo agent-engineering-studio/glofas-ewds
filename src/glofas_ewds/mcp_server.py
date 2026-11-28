@@ -62,8 +62,9 @@ Rules for whoever answers with these tools:
   runs in a row forecast it, or null when no earlier run is stored. They
   are facts about the forecast, not a probability of flooding.
 - "return_period_years" is the longest official GloFAS threshold the value
-  reaches (2, 5 or 20 years), in the model's own world; null is below the
-  2-year flow, or not known when the thresholds are null.
+  reaches (2, 5 or 20 years), in the model's own world. When it is null,
+  read "below_two_year_flow": true is below the 2-year flow, null is not
+  known.
 - Nothing here is an alert. The official alert is the bulletin of the civil
   protection. For danger to people, point to it and to 112.
 

@@ -18,6 +18,7 @@ The builders and the parsers are pure; :func:`fetch` is the only I/O.
 from __future__ import annotations
 
 import json
+import time
 import urllib.parse
 import urllib.request
 from collections.abc import Sequence
@@ -124,16 +125,25 @@ def parse_members(
     return out
 
 
-def fetch(url: str, *, timeout: float = 120.0) -> Any:
-    """The JSON at ``url``; :class:`~glofas_ewds.errors.GlofasEwdsError` if it does not come."""
+def fetch(url: str, *, timeout: float = 60.0, retries: int = 2, pause: float = 3.0) -> Any:
+    """The JSON at ``url``; :class:`~glofas_ewds.errors.GlofasEwdsError` if it does not come.
+
+    A request that fails (a timeout, a dropped connection) is sent again up to
+    ``retries`` times, ``pause`` seconds apart.
+    """
     if not url.startswith(FLOOD_API):
         raise ValueError(f"not an Open-Meteo flood URL: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "glofas-ewds"})
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as answer:
-            return json.loads(answer.read())
-    except (OSError, ValueError) as exc:
-        raise GlofasEwdsError(f"Open-Meteo did not answer: {exc}") from exc
+    last: Exception | None = None
+    for attempt in range(retries + 1):
+        if attempt:
+            time.sleep(pause)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as answer:
+                return json.loads(answer.read())
+        except (OSError, ValueError) as exc:
+            last = exc
+    raise GlofasEwdsError(f"Open-Meteo did not answer: {last}") from last
 
 
 __all__ = [

@@ -154,7 +154,7 @@ def test_discharge_against_the_place_own_history(store: Store) -> None:
     assert found["share_of_days_below"] == 1.0
     assert found["reference_q90_m3s"] == 24.5
     assert found["ratio_to_reference"] == 2.45
-    assert found["return_period_years"] == 2
+    assert (found["return_period_years"], found["below_two_year_flow"]) == (2, False)
     assert (found["source"], found["fetched"]) == ("test history", "2023-05-15T05:00Z")
     assert "not an alert" in found["note"]
 
@@ -218,6 +218,7 @@ def test_a_forecast_without_thresholds_or_values_stays_unknown(tmp_path: Path) -
         None,
         None,
     )
+    assert found["below_two_year_flow"] is None  # no thresholds: not known, not "below"
     empty = faenza()
     empty.runs = [Run(run=TODAY, members=((None, None),), source="s", fetched="f")]
     store.save(empty)

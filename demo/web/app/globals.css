@@ -1,0 +1,517 @@
+/* One narrow column, phone first, calm colours: blues and greys, light and dark.
+   Nothing here is painted like an alert, because the page is not one. */
+
+:root {
+  color-scheme: light dark;
+  --ground: #f3f5f8;
+  --paper: #ffffff;
+  --ink: #17324d;
+  --soft: #51606e;
+  --line: #d5dbe2;
+  --accent: #0b5cad;
+  --wash: #e8eef6;
+  --band: rgba(11, 92, 173, 0.18);
+  --mark: #5b6b7c;
+  --strong-ground: #17324d;
+  --strong-ink: #ffffff;
+  --trust-good: #1f7a6d;
+  --trust-fair: #3d7cc0;
+  --trust-poor: #7a6aa6;
+  --trust-none: #8a949e;
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #10171f;
+    --paper: #18222d;
+    --ink: #e6edf4;
+    --soft: #a3b1bf;
+    --line: #2f3d4b;
+    --accent: #7db4ee;
+    --wash: #1f2c3a;
+    --band: rgba(125, 180, 238, 0.22);
+    --mark: #a3b1bf;
+    --strong-ground: #dfe8f1;
+    --strong-ink: #10171f;
+    --trust-good: #5cc2b2;
+    --trust-fair: #7db4ee;
+    --trust-poor: #b3a4dc;
+    --trust-none: #8a949e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Titillium Web", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.quiet {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* The top: the name of the river's place, the choice of place and of language. */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pick {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 200px;
+  max-width: 320px;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+select {
+  width: 100%;
+}
+
+.langs {
+  display: flex;
+  gap: 4px;
+}
+
+.langs button {
+  min-width: 48px;
+  cursor: pointer;
+}
+
+.langs button[aria-pressed="true"] {
+  background: var(--strong-ground);
+  color: var(--strong-ink);
+  border-color: var(--strong-ground);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.not-alert {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--accent);
+  background: var(--wash);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-weight: 600;
+}
+
+.notice {
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* How old the data are: always there, and unmistakable when they are old. */
+
+.age {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.age p {
+  margin-bottom: 2px;
+}
+
+.age.stale {
+  background: var(--strong-ground);
+  border-color: var(--strong-ground);
+  color: var(--strong-ink);
+}
+
+.age.stale h2::before {
+  content: "! ";
+}
+
+.age.stale .quiet {
+  color: inherit;
+}
+
+.age-old {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* The cards. */
+
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.figure {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.lead {
+  font-weight: 600;
+}
+
+.label {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+dl {
+  margin: 12px 0;
+}
+
+dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+dd {
+  margin: 0 0 8px;
+}
+
+ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.trust {
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--wash);
+  border-radius: var(--radius);
+}
+
+.trust p:last-child {
+  margin-bottom: 0;
+}
+
+.trust-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--trust-none);
+}
+
+.dot.good {
+  background: var(--trust-good);
+}
+
+.dot.fair {
+  background: var(--trust-fair);
+}
+
+.dot.poor {
+  background: var(--trust-poor);
+}
+
+.source {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* The charts: the marks are an SVG stretched to the card, the labels are text. */
+
+.chart {
+  margin: 16px 0 8px;
+}
+
+.chart figcaption {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+}
+
+.chart-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+  height: 180px;
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-unit {
+  font-size: 0.75rem;
+}
+
+.chart-plot {
+  position: relative;
+  height: 180px;
+  min-width: 0;
+}
+
+.chart-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot svg * {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.chart-edge {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-plot svg .chart-band {
+  fill: var(--band);
+}
+
+.chart-mark {
+  stroke: var(--mark);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.chart-mark.reference {
+  stroke-dasharray: 2 3;
+}
+
+.chart-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-100%);
+  padding: 0 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.chart-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--paper);
+}
+
+.chart-days {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  width: 18px;
+  height: 0;
+  flex: none;
+  border-top: 2px solid var(--accent);
+}
+
+.key.band {
+  height: 10px;
+  border: 0;
+  background: var(--band);
+}
+
+.key.dot {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.key.threshold {
+  border-top: 2px dashed var(--mark);
+}
+
+.key.reference {
+  border-top: 2px dotted var(--mark);
+}
+
+.chart-outside {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* The forecast, day by day. */
+
+details {
+  margin: 8px 0;
+}
+
+summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th[scope="row"],
+th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+thead th {
+  color: var(--soft);
+  font-weight: 600;
+}
+
+/* The foot: who the data are of, and what this page is not. */
+
+.foot {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.foot h2 {
+  font-size: 1rem;
+}
+
+@media (min-width: 600px) {
+  .page {
+    padding-top: 32px;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .chart-scale,
+  .chart-plot {
+    height: 220px;
+  }
+}

@@ -21,7 +21,9 @@ the answer; it does not compute it. This is what the MCP server
 
 The rules every answer follows:
 
-* ``None`` means not known, which is never "low" and never "no flood";
+* ``None`` means not known, which is never "low" and never "no flood". A
+  return period of ``None`` is "below the 2-year flow" only when
+  ``below_two_year_flow`` is true; otherwise it could not be computed;
 * m³/s are rounded to 0.1 and shares to 0.01: the model does not know more;
 * a forecast is labelled as a forecast, with its run;
 * nothing here is an alert. The alert is the bulletin of the civil protection.
@@ -155,6 +157,7 @@ class Facts:
             "reference_q90_m3s": None,
             "ratio_to_reference": None,
             "return_period_years": None,
+            "below_two_year_flow": None,
             "thresholds_m3s": _thresholds(place),
             "source": place.history_source,
             "fetched": place.history_fetched,
@@ -190,6 +193,7 @@ class Facts:
             "reference_q90_m3s": _q(reference),
             "ratio_to_reference": _q(ratio, 2),
             "return_period_years": None if label is None else label.years,
+            "below_two_year_flow": None if label is None else label.years is None,
             "note": f"{DAILY_MEAN}; {NOT_AN_ALERT}",
         }
         return out
@@ -207,6 +211,7 @@ class Facts:
             "peak_m3s": None,
             "peak_day": None,
             "return_period_years": None,
+            "below_two_year_flow": None,
             "thresholds_m3s": _thresholds(place),
             "ensemble": None,
             "persistence": None,
@@ -246,6 +251,7 @@ class Facts:
             return out
         out |= {
             "return_period_years": found.years,
+            "below_two_year_flow": found.years is None,
             "ensemble": {
                 "level": "2-year flow",
                 "level_m3s": _q(found.level),

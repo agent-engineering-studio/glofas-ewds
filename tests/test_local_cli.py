@@ -258,12 +258,16 @@ def test_fetch_reads_json_or_says_it_did_not_come(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr("urllib.request.urlopen", lambda *_, **__: Answer(b'{"daily": {}}'))
     assert openmeteo.fetch(openmeteo.FLOOD_API + "?x=1") == {"daily": {}}
 
+    calls: list[int] = []
+
     def down(*_: Any, **__: Any) -> Any:
+        calls.append(1)
         raise OSError("timed out")
 
     monkeypatch.setattr("urllib.request.urlopen", down)
     with pytest.raises(GlofasEwdsError, match="did not answer: timed out"):
-        openmeteo.fetch(openmeteo.FLOOD_API + "?x=1")
+        openmeteo.fetch(openmeteo.FLOOD_API + "?x=1", pause=0)
+    assert len(calls) == 3  # the request, then two more tries
 
 
 # --- the command line ------------------------------------------------------

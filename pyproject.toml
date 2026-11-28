@@ -63,9 +63,18 @@ docs = [
     "httpx>=0.27",
     "zensical>=0.1.0",
 ]
+examples = [
+    "ipykernel>=6.29",
+    "jupyterlab>=4.2",
+    "matplotlib>=3.9",
+    "nbconvert>=7.16",
+    "nbformat>=5.10",
+]
 
 [tool.ruff]
 line-length = 100
+# Notebooks are written to be read: their lines follow the page, not the linter.
+extend-exclude = ["notebooks"]
 target-version = "py312"
 
 [tool.ruff.lint]
