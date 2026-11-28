@@ -83,6 +83,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "PTH", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "docs/make_images.py" = ["E501"]
+"docs/make_blog_images.py" = ["E501"]
 "tests/**" = ["ARG", "B018"]
 
 [tool.mypy]

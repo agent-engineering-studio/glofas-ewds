@@ -8,7 +8,10 @@ repo_url = "https://github.com/agent-engineering-studio/glofas-ewds"
 repo_name = "agent-engineering-studio/glofas-ewds"
 edit_uri = "edit/main/docs/"
 copyright = "Code Apache-2.0. GloFAS and fire danger data: Copernicus Emergency Management Service, under the CEMS-FLOODS and dataset licences. Not a flood warning."
-exclude_docs = "make_images.py"
+exclude_docs = """
+make_images.py
+make_blog_images.py
+"""
 
 nav = [
   { "Home" = "index.md" },
