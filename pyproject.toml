@@ -44,6 +44,10 @@ requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
+demo = [
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
 dev = [
     "mcp>=2.3",
     "mypy>=1.13",

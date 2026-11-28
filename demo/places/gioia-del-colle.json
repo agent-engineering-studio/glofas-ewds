@@ -1,0 +1,31 @@
+{
+ "id": "gioia-del-colle",
+ "name": "Gioia del Colle",
+ "lon": 16.9236,
+ "lat": 40.7997,
+ "river": {
+  "cell": [
+   16.925,
+   40.875
+  ],
+  "size": 19.616912099286395,
+  "distance_km": 8.373806283479755,
+  "own_cell": [
+   16.975,
+   40.775
+  ],
+  "own_size": 2.7490820581619353
+ },
+ "thresholds": {
+  "2": 19.616912099286395,
+  "5": 31.627662508234295,
+  "20": 47.207728945388
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

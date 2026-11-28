@@ -1,0 +1,118 @@
+# glofas-ewds on this machine, with nothing to install but Docker.
+#
+#   docker compose up                              the demo, on http://localhost:3008
+#   docker compose run --rm update                 the newest forecast, for every place
+#   docker compose run --rm cli --help             the command line
+#   docker compose run --rm python                 Python, with glofas_ewds to import
+#   docker compose --profile mcp up mcp            the MCP server, on http://localhost:8773/mcp
+#   docker compose --profile notebooks up notebooks   Jupyter, on http://localhost:8886
+#
+# `up` first runs `init` once: it puts the six places of the demo in the store
+# and downloads their history and forecast from Open-Meteo (no key, a few
+# seconds). The page then reads the store, never the network.
+#
+#   GLOFAS_EWDS_PORT            the port of the demo (default 3008)
+#   GLOFAS_EWDS_MCP_PORT        the port of the MCP server (default 8773)
+#   GLOFAS_EWDS_NOTEBOOKS_PORT  the port of Jupyter (default 8886)
+#   GLOFAS_EWDS_PLACE           the id of the place the page opens on (default faenza)
+#   DATA_ROOT                   the data folder shared with Limen and the other libraries:
+#                               the library's own folder is $DATA_ROOT/glofas-ewds
+#                               (default ./data/glofas-ewds). See .env.example.
+name: glofas-ewds
+
+x-glofas: &glofas
+  image: glofas-ewds:local
+  build: .
+  environment:
+    DATA_ROOT: /data
+  volumes:
+    - ${DATA_ROOT:-./data}/glofas-ewds:/data/glofas-ewds
+
+services:
+  # One shot, before the demo: the places of the demo and their data.
+  init:
+    <<: *glofas
+    container_name: glofas-ewds-init
+    command: ["sh", "scripts/fetch-data.sh"]
+
+  # What the page asks: the library, behind three URLs (demo/api.py).
+  api:
+    <<: *glofas
+    container_name: glofas-ewds-api
+    environment:
+      DATA_ROOT: /data
+      GLOFAS_EWDS_PLACE: ${GLOFAS_EWDS_PLACE:-faenza}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # The page: the river of a place, its history, the forecast (demo/web).
+  web:
+    image: glofas-ewds-web:local
+    container_name: glofas-ewds-web
+    build: demo/web
+    environment:
+      GLOFAS_EWDS_API: http://api:8008
+    depends_on:
+      - api
+    ports:
+      - "${GLOFAS_EWDS_PORT:-3008}:3008"
+    restart: unless-stopped
+
+  # The MCP server over HTTP, for an assistant on this machine.
+  mcp:
+    <<: *glofas
+    container_name: glofas-ewds-mcp
+    profiles: [mcp]
+    command: ["glofas-ewds", "mcp", "--http", "--host", "0.0.0.0", "--port", "8773"]
+    ports:
+      - "127.0.0.1:${GLOFAS_EWDS_MCP_PORT:-8773}:8773"
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  # Jupyter with the notebooks of notebooks/.
+  notebooks:
+    <<: *glofas
+    container_name: glofas-ewds-notebooks
+    profiles: [notebooks]
+    working_dir: /app/notebooks
+    command:
+      - jupyter
+      - lab
+      - --ip=0.0.0.0
+      - --port=8886
+      - --no-browser
+      - --IdentityProvider.token=
+    ports:
+      - "127.0.0.1:${GLOFAS_EWDS_NOTEBOOKS_PORT:-8886}:8886"
+    healthcheck:
+      disable: true
+
+  # The newest forecast and the missing days, for every place: schedule this.
+  update:
+    <<: *glofas
+    container_name: glofas-ewds-update
+    profiles: [tools]
+    command: ["glofas-ewds", "update"]
+    healthcheck:
+      disable: true
+
+  cli:
+    <<: *glofas
+    container_name: glofas-ewds-cli
+    profiles: [tools]
+    entrypoint: ["glofas-ewds"]
+    healthcheck:
+      disable: true
+
+  python:
+    <<: *glofas
+    container_name: glofas-ewds-python
+    profiles: [tools]
+    command: ["python"]
+    stdin_open: true
+    tty: true
+    healthcheck:
+      disable: true

@@ -167,7 +167,13 @@ class Facts:
         values = list(place.history.values())
         reference = percentile(values, 0.9) if len(values) >= MIN_REFERENCE_DAYS else None
         ratio = discharge_ratio(value, reference)
-        label = flood_label(ratio, reference, place.thresholds)
+        two_year = place.thresholds.get(RETURN_PERIODS[0])
+        # The label needs no history: the value against the thresholds of its cell.
+        label = (
+            flood_label(value / two_year, two_year, place.thresholds)
+            if two_year is not None and two_year > 0
+            else None
+        )
         out |= {
             "day": day.isoformat(),
             "m3s": _q(value),
