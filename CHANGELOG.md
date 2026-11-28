@@ -6,6 +6,70 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+> The library brought to the standard of its sisters: a command line, Docker,
+> a page for a municipality, facts for assistants, a trust level per river and
+> a benchmark of known floods. Nothing that existed changed;
+> `import glofas_ewds` still needs only numpy.
+>
+> The headline is a limit, measured: **GloFAS does not hold flash floods.** On
+> 41 known Italian floods since 1997 its reanalysis reached its own 2-year
+> flow in 25 of 28 floods from days of rain and in 4 of 13 flash floods
+> (Senigallia, 15 September 2022: 0.4 m³/s on a cell whose 2-year flood is
+> 33.4 m³/s).
+
+### Added
+
+- `nearest_river` and `River` (`rivers`): the cell that holds the river of a
+  place, on the size of every cell around it; `threshold_window` reads those
+  sizes from the official 2-year file. `point_for_cell` and `distance_km`
+  (`cells`).
+- `trust`, `Trust`, `size_class`, `KNOWN_FLOODS` (`trust`): how far to trust a
+  node, by the size of its river, with the record of known floods behind each
+  level. `benchmarks/floods.py` holds the 41 floods and fails in CI if the
+  library quotes numbers the data do not give.
+- `credibility` and `Credibility` (`credibility`): the members that reach the
+  2-year flow and the runs in a row that forecast it. Facts, not a verdict;
+  with no earlier run, persistence is `None`.
+- `Store`, `Place`, `Run` (`store`): places on disk, one JSON file each, with
+  the source and the time of every download. `local`: `data_folder`,
+  `download_thresholds`, `locate`, `fill_from_open_meteo`,
+  `fill_from_ewds_files`.
+- `Facts` (`facts`): `places`, `river`, `discharge`, `forecast`, `summary` as
+  plain dictionaries, each with its source and its age; read from the store,
+  never from the network.
+- `check_text` (`text`): the numbers of a text that are in none of the facts.
+  `benchmarks/faithful.py` measures what it lets through: 10 of 15 written
+  faults found, none of the 5 swapped numbers.
+- An MCP server (`glofas-ewds mcp`, extra `mcp`), on standard input or over
+  HTTP on port 8773.
+- The `glofas-ewds` command: `init`, `update`, `places`, `facts`, `find`,
+  `check`, `thresholds`, `mcp`.
+- `openmeteo`: `flood_url`, `parse_daily`, `parse_members`, `fetch`. The same
+  GloFAS 4 numbers from the public Open-Meteo flood API, with the standard
+  library alone: the default source of `init`, so the first run needs no
+  account. Open-Meteo is a third party with its own terms; the EWDS stays the
+  source of record (`--source ewds`).
+- A page for a municipality (`demo/`): Next.js and Bootstrap Italia, in
+  Italian and in English, on data already downloaded, with their age first.
+- Docker: `Dockerfile`, `compose.yaml` (the demo on 3008, the MCP server on
+  8773, Jupyter on 8886, fixed container names), `.env.example`.
+- A complete `Makefile` with `make help`; `make init`, `data`, `demo`,
+  `docker`, `down`, `notebooks`, `benchmark`.
+- Four notebooks, saved with their results.
+- `llms.txt`, `llms-full.txt` and an agent skill, built with the site;
+  `publiccode.yml`; `SECURITY.md`; pages for Limen and, in Italian, for a
+  public body.
+- README traps 12 and 13: Open-Meteo's reanalysis starts in 1997; the river of
+  a town is not the largest cell nearby.
+- A test that no module imports Limen or a sister library.
+
+### Changed
+
+- `make check` also runs the two benchmarks. CI builds the Docker images,
+  starts the demo and validates `publiccode.yml`.
+
 ## [0.3.0] - 2026-11-28
 
 > The processing logic that lived in Limen, moved here. Every function below

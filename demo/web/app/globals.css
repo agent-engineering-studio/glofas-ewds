@@ -1,127 +1,69 @@
-/* One narrow column, phone first, calm colours: blues and greys, light and dark.
-   Nothing here is painted like an alert, because the page is not one. */
+/* What Bootstrap Italia does not have: the narrow column, the charts and a few lines of
+   the cards. Colours, type and controls are the kit's; nothing here is painted like an
+   alert, because the page is not one. */
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-regular.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-600.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-700.woff2")
+    format("woff2");
+}
 
 :root {
-  color-scheme: light dark;
-  --ground: #f3f5f8;
-  --paper: #ffffff;
   --ink: #17324d;
-  --soft: #51606e;
-  --line: #d5dbe2;
-  --accent: #0b5cad;
-  --wash: #e8eef6;
-  --band: rgba(11, 92, 173, 0.18);
-  --mark: #5b6b7c;
-  --strong-ground: #17324d;
-  --strong-ink: #ffffff;
-  --trust-good: #1f7a6d;
-  --trust-fair: #3d7cc0;
-  --trust-poor: #7a6aa6;
-  --trust-none: #8a949e;
+  --soft: #5a6772;
+  --line: #d9dadb;
+  --paper: #ffffff;
+  --wash: #f2f5f8;
+  --accent: #0066cc;
+  --band: rgba(0, 102, 204, 0.18);
+  --trust-good: #008055;
+  --trust-fair: #0066cc;
+  --trust-poor: #5a6772;
+  --trust-none: #adb2b8;
   --radius: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #10171f;
-    --paper: #18222d;
-    --ink: #e6edf4;
-    --soft: #a3b1bf;
-    --line: #2f3d4b;
-    --accent: #7db4ee;
-    --wash: #1f2c3a;
-    --band: rgba(125, 180, 238, 0.22);
-    --mark: #a3b1bf;
-    --strong-ground: #dfe8f1;
-    --strong-ink: #10171f;
-    --trust-good: #5cc2b2;
-    --trust-fair: #7db4ee;
-    --trust-poor: #b3a4dc;
-    --trust-none: #8a949e;
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Titillium Web", sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-
-a {
-  color: var(--accent);
-}
-
-.page {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px 40px;
-}
-
-h1 {
-  margin: 0 0 12px;
-  font-size: 1.6rem;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-h2 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
-}
-
-h3 {
-  margin: 0 0 4px;
-  font-size: 1rem;
-}
-
-p {
-  margin: 0 0 8px;
-}
-
-.quiet {
-  color: var(--soft);
-  font-size: 0.9rem;
-}
-
-/* The top: the name of the river's place, the choice of place and of language. */
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.pick {
-  display: grid;
-  gap: 2px;
-  flex: 1 1 200px;
-  max-width: 320px;
-  color: var(--soft);
-  font-size: 0.85rem;
-}
-
-select,
-button {
-  font: inherit;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  min-height: 44px;
+.skip {
+  position: absolute;
+  z-index: 2000;
+  top: 8px;
+  left: 8px;
   padding: 8px 12px;
+  background: #fff;
 }
 
-select {
-  width: 100%;
+/* One narrow column, phone first: the header, the content and the footer on the same line. */
+.container.narrow {
+  max-width: 752px;
+}
+
+.it-brand-wrapper h1.it-brand-title {
+  margin: 0;
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.it-brand-wrapper .it-brand-tagline {
+  color: #fff;
 }
 
 .langs {
@@ -130,63 +72,53 @@ select {
 }
 
 .langs button {
-  min-width: 48px;
-  cursor: pointer;
-}
-
-.langs button[aria-pressed="true"] {
-  background: var(--strong-ground);
-  color: var(--strong-ink);
-  border-color: var(--strong-ground);
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.not-alert {
-  margin: 0 0 16px;
-  padding: 8px 12px;
-  border-left: 4px solid var(--accent);
-  background: var(--wash);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  min-width: 44px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: #fff;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.notice {
-  padding: 12px 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+.langs button[aria-checked="true"] {
+  border-color: #fff;
 }
 
-/* How old the data are: always there, and unmistakable when they are old. */
-
-.age {
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  background: var(--paper);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
+main {
+  padding-top: 24px;
+  padding-bottom: 32px;
 }
+
+main p {
+  margin-bottom: 8px;
+}
+
+.not-alert {
+  margin-bottom: 24px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--accent);
+  background: var(--wash);
+  font-weight: 600;
+}
+
+/* The label of the kit's select sits above it: room for it. */
+.pick {
+  max-width: 360px;
+  margin-top: 40px;
+  margin-bottom: 24px;
+}
+
+.quiet {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* How old the data are: the alert of the kit, and its age in large type when it is old. */
 
 .age p {
   margin-bottom: 2px;
-}
-
-.age.stale {
-  background: var(--strong-ground);
-  border-color: var(--strong-ground);
-  color: var(--strong-ink);
-}
-
-.age.stale h2::before {
-  content: "! ";
-}
-
-.age.stale .quiet {
-  color: inherit;
 }
 
 .age-old {
@@ -196,24 +128,12 @@ select {
 
 /* The cards. */
 
-.card {
-  margin-bottom: 16px;
-  padding: 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.figure {
+.value {
   margin: 0;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-}
-
-.lead {
-  font-weight: 600;
 }
 
 .label {
@@ -222,20 +142,21 @@ select {
   font-size: 0.85rem;
 }
 
-dl {
+.card dl {
   margin: 12px 0;
 }
 
-dt {
+.card dt {
   color: var(--soft);
   font-size: 0.85rem;
+  font-weight: 400;
 }
 
-dd {
+.card dd {
   margin: 0 0 8px;
 }
 
-ul {
+.card ul {
   margin: 0 0 8px;
   padding-left: 20px;
 }
@@ -287,6 +208,7 @@ ul {
 /* The charts: the marks are an SVG stretched to the card, the labels are text. */
 
 .chart {
+  display: block;
   margin: 16px 0 8px;
 }
 
@@ -352,7 +274,7 @@ ul {
 }
 
 .chart-mark {
-  stroke: var(--mark);
+  stroke: var(--soft);
   stroke-width: 1.5;
   stroke-dasharray: 6 4;
 }
@@ -393,7 +315,7 @@ ul {
   font-size: 0.8rem;
 }
 
-.chart-legend {
+.card ul.chart-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -432,11 +354,11 @@ ul {
 }
 
 .key.threshold {
-  border-top: 2px dashed var(--mark);
+  border-top: 2px dashed var(--soft);
 }
 
 .key.reference {
-  border-top: 2px dotted var(--mark);
+  border-top: 2px dotted var(--soft);
 }
 
 .chart-outside {
@@ -445,7 +367,7 @@ ul {
   font-size: 0.9rem;
 }
 
-/* The forecast, day by day. */
+/* The forecast, day by day: the table of the kit. */
 
 details {
   margin: 8px 0;
@@ -458,58 +380,31 @@ summary {
   cursor: pointer;
 }
 
-.scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
+.table {
   font-variant-numeric: tabular-nums;
 }
 
-th,
-td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--line);
+.table th,
+.table td {
   text-align: right;
   white-space: nowrap;
 }
 
-th[scope="row"],
-th:first-child {
+.table th:first-child {
   text-align: left;
+}
+
+.table tbody th {
   font-weight: 400;
 }
 
-thead th {
-  color: var(--soft);
-  font-weight: 600;
-}
+/* The foot: what this page is not, and who the data are of. */
 
-/* The foot: who the data are of, and what this page is not. */
-
-.foot {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-
-.foot h2 {
-  font-size: 1rem;
+.it-footer-main a {
+  color: #fff;
 }
 
 @media (min-width: 600px) {
-  .page {
-    padding-top: 32px;
-  }
-
-  h1 {
-    font-size: 2rem;
-  }
-
   .chart-scale,
   .chart-plot {
     height: 220px;

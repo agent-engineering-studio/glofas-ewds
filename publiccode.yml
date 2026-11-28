@@ -1,0 +1,87 @@
+# The card of glofas-ewds for the software catalogue of Developers Italia.
+# Check it with: docker run --rm -i italia/publiccode-parser-go /dev/stdin < publiccode.yml
+publiccodeYmlVersion: "0"
+name: glofas-ewds
+url: "https://github.com/agent-engineering-studio/glofas-ewds.git"
+landingURL: "https://agentengineering.it/glofas-ewds/"
+releaseDate: "2026-11-28"
+softwareVersion: "0.4.0"
+platforms: [web, linux, mac, windows]
+categories: [geographic-information-systems, data-visualization, data-analytics]
+usedBy: []
+developmentStatus: beta
+softwareType: library
+intendedAudience:
+  scope: [environment, emergency-services, local-authorities, science-and-technology]
+  countries: [IT]
+description:
+  it:
+    shortDescription: La portata dei fiumi dal modello GloFAS di Copernicus, in Python e su una pagina per il sito del Comune
+    longDescription: >
+      glofas-ewds legge GloFAS, il modello globale dei fiumi del servizio Copernicus per la
+      gestione delle emergenze: la portata media giornaliera di ogni fiume su una griglia di circa
+      5 km, con la previsione per i giorni seguenti. È una libreria Python con riga di comando, e
+      una pagina web pronta da mettere sul sito di un ente: per un luogo mostra il fiume più
+      vicino, la portata dell'ultimo giorno rispetto alla storia di quello stesso fiume, il picco
+      previsto e il periodo di ritorno che raggiunge, quanti dei 51 scenari della previsione lo
+      confermano e quanto sono vecchi i dati. La pagina usa Bootstrap Italia, è in italiano e in
+      inglese e legge dati già scaricati, senza attese. Dice anche quanto ci si può fidare del
+      modello su quel fiume, con un banco di prova pubblico di 41 alluvioni italiane note: il
+      modello vede 25 delle 28 piene da piogge di più giorni e 4 delle 13 alluvioni lampo, e su un
+      torrente la pagina lo scrive. Dove un dato manca la risposta è «non noto», mai zero. Non usa
+      dati personali. Non è un sistema di allerta: l'allerta ufficiale resta il bollettino della
+      protezione civile.
+    features:
+      - Il fiume più vicino a un luogo, trovato sulla cella giusta della griglia
+      - Portata dell'ultimo giorno rispetto alla storia dello stesso fiume
+      - Picco previsto e periodo di ritorno sulle soglie ufficiali a 2, 5 e 20 anni
+      - Quanti scenari e quante corse della previsione confermano il picco
+      - Livello di fiducia per fiume, con un banco di prova di 41 alluvioni note
+      - Pagina web per il sito del Comune, con Bootstrap Italia, su dati già scaricati
+      - Età e fonte di ogni dato, in evidenza
+      - Libreria Python, riga di comando e server MCP per gli assistenti
+    screenshots:
+      - docs/images/demo-comune.png
+  en:
+    shortDescription: River discharge from the Copernicus GloFAS model, in Python and on a page for a municipality's site
+    longDescription: >
+      glofas-ewds reads GloFAS, the global river model of the Copernicus Emergency Management
+      Service: the mean daily discharge of every river on a grid of about 5 km, with a forecast for
+      the days ahead. It is a Python library with a command line, and a web page ready for the site
+      of a public body: for a place it shows the nearest river, the last day of discharge against
+      the history of that same river, the forecast peak and the return period it reaches, how many
+      of the 51 scenarios of the forecast confirm it, and how old the data are. The page uses
+      Bootstrap Italia, is in Italian and in English, and reads data already downloaded, with no
+      waiting. It also says how far the model can be trusted on that river, with a public
+      benchmark of 41 known Italian floods: the model holds 25 of the 28 floods from days of rain
+      and 4 of the 13 flash floods, and on a small stream the page says so. Where a figure is
+      missing the answer is "not known", never zero. It uses no personal data. It is not an alert
+      system: the official alert stays the bulletin of the civil protection.
+    features:
+      - The river nearest a place, found on the right cell of the grid
+      - The last day of discharge against the history of the same river
+      - Forecast peak and return period on the official 2-, 5- and 20-year thresholds
+      - How many scenarios and runs of the forecast confirm the peak
+      - A trust level per river, with a benchmark of 41 known floods
+      - A web page for a municipality's site, with Bootstrap Italia, on data already downloaded
+      - The age and the source of every figure, shown first
+      - Python library, command line and MCP server for assistants
+    screenshots:
+      - docs/images/demo-comune.png
+organisation:
+  name: Agent Engineering Studio
+  uri: "https://github.com/agent-engineering-studio"
+legal:
+  license: Apache-2.0
+  mainCopyrightOwner: Agent Engineering Studio
+maintenance:
+  type: community
+  contacts:
+    - name: Giuseppe Zileni
+localisation:
+  localisationReady: true
+  availableLanguages: [it, en]
+IT:
+  countryExtensionVersion: "1.0"
+  riuso:
+    codiceIPA: ""   # empty until the software belongs to a public administration

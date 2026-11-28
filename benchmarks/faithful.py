@@ -167,12 +167,12 @@ def table(data: dict[str, Any]) -> tuple[str, list[str]]:
         for answer in case["answers"]:
             scored = score(case, answer)
             got = Counter(k for _, _, k in scored)
-            by = totals.setdefault(answer["by"], Counter())
-            by.update(got)
-            by["answers"] += 1
+            tally = totals.setdefault(answer["by"], Counter())
+            tally.update(got)
+            tally["answers"] += 1
             if any(got[k] for k in FAULTS):
                 strangers = set(check_text(answer["text"], case["facts"]))
-                by["missed"] += sum(k in FAULTS and n not in strangers for n, _, k in scored)
+                tally["missed"] += sum(k in FAULTS and n not in strangers for n, _, k in scored)
                 wrong = [f"{n} ({k}, said of {of})" for n, of, k in scored if k in FAULTS]
                 details.append(f"- {case['id']}, {answer['by']}: " + "; ".join(wrong))
             expect = answer.get("expect")

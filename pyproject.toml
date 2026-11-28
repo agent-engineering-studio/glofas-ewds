@@ -1,7 +1,7 @@
 [project]
 name = "glofas-ewds"
 version = "0.4.0"
-description = "GloFAS river discharge and Copernicus fire danger from the EWDS, on the right grid cell"
+description = "GloFAS river discharge and Copernicus fire danger from the EWDS, on the right grid cell: the river of a place, its history, the forecast and how far to trust it"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -37,6 +37,7 @@ glofas-ewds = "glofas_ewds.cli:main"
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/glofas-ewds"
 Issues = "https://github.com/agent-engineering-studio/glofas-ewds/issues"
+Documentation = "https://agentengineering.it/glofas-ewds/"
 Changelog = "https://github.com/agent-engineering-studio/glofas-ewds/blob/main/CHANGELOG.md"
 
 [build-system]
@@ -87,7 +88,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "PTH", "RUF"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "benchmarks"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 

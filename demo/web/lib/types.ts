@@ -72,6 +72,8 @@ export type Discharge = {
   reference_q90_m3s: number | null;
   ratio_to_reference: number | null;
   return_period_years: number | null;
+  /** True: below the 2-year flow. Null, with no return period: it could not be said. */
+  below_two_year_flow?: boolean | null;
   thresholds_m3s: Thresholds;
   source: string | null;
   fetched: string | null;
@@ -93,6 +95,8 @@ export type Forecast = {
   peak_m3s: number | null;
   peak_day: string | null;
   return_period_years: number | null;
+  /** True: below the 2-year flow. Null, with no return period: it could not be said. */
+  below_two_year_flow?: boolean | null;
   thresholds_m3s: Thresholds;
   ensemble: {
     level: string;
