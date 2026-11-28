@@ -1,0 +1,412 @@
+/* What Bootstrap Italia does not have: the narrow column, the charts and a few lines of
+   the cards. Colours, type and controls are the kit's; nothing here is painted like an
+   alert, because the page is not one. */
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-regular.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-600.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../node_modules/bootstrap-italia/dist/fonts/Titillium_Web/titillium-web-v10-latin-ext_latin-700.woff2")
+    format("woff2");
+}
+
+:root {
+  --ink: #17324d;
+  --soft: #5a6772;
+  --line: #d9dadb;
+  --paper: #ffffff;
+  --wash: #f2f5f8;
+  --accent: #0066cc;
+  --band: rgba(0, 102, 204, 0.18);
+  --trust-good: #008055;
+  --trust-fair: #0066cc;
+  --trust-poor: #5a6772;
+  --trust-none: #adb2b8;
+  --radius: 8px;
+}
+
+.skip {
+  position: absolute;
+  z-index: 2000;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  background: #fff;
+}
+
+/* One narrow column, phone first: the header, the content and the footer on the same line. */
+.container.narrow {
+  max-width: 752px;
+}
+
+.it-brand-wrapper h1.it-brand-title {
+  margin: 0;
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.it-brand-wrapper .it-brand-tagline {
+  color: #fff;
+}
+
+.langs {
+  display: flex;
+  gap: 4px;
+}
+
+.langs button {
+  min-width: 44px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.langs button[aria-checked="true"] {
+  border-color: #fff;
+}
+
+main {
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+
+main p {
+  margin-bottom: 8px;
+}
+
+.not-alert {
+  margin-bottom: 24px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--accent);
+  background: var(--wash);
+  font-weight: 600;
+}
+
+/* The label of the kit's select sits above it: room for it. */
+.pick {
+  max-width: 360px;
+  margin-top: 40px;
+  margin-bottom: 24px;
+}
+
+.quiet {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* How old the data are: the alert of the kit, and its age in large type when it is old. */
+
+.age p {
+  margin-bottom: 2px;
+}
+
+.age-old {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* The cards. */
+
+.value {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.card dl {
+  margin: 12px 0;
+}
+
+.card dt {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.card dd {
+  margin: 0 0 8px;
+}
+
+.card ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.trust {
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--wash);
+  border-radius: var(--radius);
+}
+
+.trust p:last-child {
+  margin-bottom: 0;
+}
+
+.trust-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--trust-none);
+}
+
+.dot.good {
+  background: var(--trust-good);
+}
+
+.dot.fair {
+  background: var(--trust-fair);
+}
+
+.dot.poor {
+  background: var(--trust-poor);
+}
+
+.source {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* The charts: the marks are an SVG stretched to the card, the labels are text. */
+
+.chart {
+  display: block;
+  margin: 16px 0 8px;
+}
+
+.chart figcaption {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+}
+
+.chart-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+  height: 180px;
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-unit {
+  font-size: 0.75rem;
+}
+
+.chart-plot {
+  position: relative;
+  height: 180px;
+  min-width: 0;
+}
+
+.chart-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot svg * {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.chart-edge {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-plot svg .chart-band {
+  fill: var(--band);
+}
+
+.chart-mark {
+  stroke: var(--soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.chart-mark.reference {
+  stroke-dasharray: 2 3;
+}
+
+.chart-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-100%);
+  padding: 0 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.chart-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--paper);
+}
+
+.chart-days {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.card ul.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  width: 18px;
+  height: 0;
+  flex: none;
+  border-top: 2px solid var(--accent);
+}
+
+.key.band {
+  height: 10px;
+  border: 0;
+  background: var(--band);
+}
+
+.key.dot {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.key.threshold {
+  border-top: 2px dashed var(--soft);
+}
+
+.key.reference {
+  border-top: 2px dotted var(--soft);
+}
+
+.chart-outside {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* The forecast, day by day: the table of the kit. */
+
+details {
+  margin: 8px 0;
+}
+
+summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.table {
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+/* The foot: what this page is not, and who the data are of. */
+
+.it-footer-main a {
+  color: #fff;
+}
+
+@media (min-width: 600px) {
+  .chart-scale,
+  .chart-plot {
+    height: 220px;
+  }
+}

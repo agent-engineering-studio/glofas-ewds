@@ -91,6 +91,25 @@ def cell_indices(
     return iy, ix, inside
 
 
+def point_for_cell(cell: Node) -> Node:
+    """A point for which :func:`open_meteo_cell` gives ``cell``: its centre, one step west.
+
+    The way back from a cell you found on a grid (a river, in a threshold
+    file) to a node every reader of this package, and Open-Meteo, reads there.
+    """
+    return round(cell[0] - GRID_STEP, 3), cell[1]
+
+
+def distance_km(a: Node, b: Node) -> float:
+    """Kilometres between two (lon, lat) points on a sphere of 6,371 km."""
+    lon1, lat1, lon2, lat2 = (math.radians(v) for v in (*a, *b))
+    h = (
+        math.sin((lat2 - lat1) / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    )
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
 __all__ = [
     "GRID_STEP",
     "ORIGIN_LAT",
@@ -98,5 +117,7 @@ __all__ = [
     "Node",
     "cell_indices",
     "declared_cell",
+    "distance_km",
     "open_meteo_cell",
+    "point_for_cell",
 ]

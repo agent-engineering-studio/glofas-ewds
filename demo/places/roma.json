@@ -1,0 +1,31 @@
+{
+ "id": "roma",
+ "name": "Roma",
+ "lon": 12.477,
+ "lat": 41.893,
+ "river": {
+  "cell": [
+   12.475,
+   41.875
+  ],
+  "size": 2612.2181864769814,
+  "distance_km": 2.0083450954556916,
+  "own_cell": [
+   12.525,
+   41.875
+  ],
+  "own_size": 15.536971190405295
+ },
+ "thresholds": {
+  "2": 2612.2181864769814,
+  "5": 3389.502777322438,
+  "20": 4397.7782933073595
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

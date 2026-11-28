@@ -1,0 +1,31 @@
+{
+ "id": "faenza",
+ "name": "Faenza",
+ "lon": 11.88,
+ "lat": 44.29,
+ "river": {
+  "cell": [
+   11.875,
+   44.275
+  ],
+  "size": 49.16413951798275,
+  "distance_km": 1.7147578543289477,
+  "own_cell": [
+   11.925,
+   44.275
+  ],
+  "own_size": 50.39414669173293
+ },
+ "thresholds": {
+  "2": 49.16413951798275,
+  "5": 76.55920973891365,
+  "20": 112.09545847942698
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

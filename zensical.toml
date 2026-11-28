@@ -8,12 +8,27 @@ repo_url = "https://github.com/agent-engineering-studio/glofas-ewds"
 repo_name = "agent-engineering-studio/glofas-ewds"
 edit_uri = "edit/main/docs/"
 copyright = "Code Apache-2.0. GloFAS and fire danger data: Copernicus Emergency Management Service, under the CEMS-FLOODS and dataset licences. Not a flood warning."
-exclude_docs = "make_images.py"
+exclude_docs = """
+make_images.py
+make_blog_images.py
+"""
 
 nav = [
   { "Home" = "index.md" },
+  { "Examples" = "examples.md" },
+  { "Benchmark" = "benchmark.md" },
   { "API reference" = [
     { "Cells" = "api/cells.md" },
+    { "Rivers" = "api/rivers.md" },
+    { "Trust" = "api/trust.md" },
+    { "Behind a forecast" = "api/credibility.md" },
+    { "Facts" = "api/facts.md" },
+    { "Checking a text" = "api/text.md" },
+    { "MCP server" = "api/mcp.md" },
+    { "Command line" = "api/cli.md" },
+    { "Store" = "api/store.md" },
+    { "Filling the store" = "api/local.md" },
+    { "Open-Meteo" = "api/openmeteo.md" },
     { "Requests" = "api/request.md" },
     { "Downloads" = "api/download.md" },
     { "Client" = "api/client.md" },
@@ -25,6 +40,8 @@ nav = [
     { "Official thresholds" = "api/thresholds.md" },
     { "Errors" = "api/errors.md" },
   ] },
+  { "For Limen" = "limen.md" },
+  { "Per un ente pubblico" = "riuso.md" },
   { "Changelog" = "changelog.md" },
   { "Contributing" = "contributing.md" },
 ]

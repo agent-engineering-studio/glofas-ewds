@@ -1,0 +1,31 @@
+{
+ "id": "firenze",
+ "name": "Firenze",
+ "lon": 11.255,
+ "lat": 43.768,
+ "river": {
+  "cell": [
+   11.275,
+   43.775
+  ],
+  "size": 296.4303789623783,
+  "distance_km": 1.7845795599534793,
+  "own_cell": [
+   11.325,
+   43.775
+  ],
+  "own_size": 290.50859074634803
+ },
+ "thresholds": {
+  "2": 296.4303789623783,
+  "5": 415.3367945551598,
+  "20": 569.5794348284269
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

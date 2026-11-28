@@ -1,0 +1,31 @@
+{
+ "id": "ferrara",
+ "name": "Ferrara",
+ "lon": 11.608,
+ "lat": 44.888,
+ "river": {
+  "cell": [
+   11.625,
+   44.875
+  ],
+  "size": 5211.364199773972,
+  "distance_km": 1.970685664379633,
+  "own_cell": [
+   11.675,
+   44.875
+  ],
+  "own_size": 1.2688108627374886
+ },
+ "thresholds": {
+  "2": 5211.364199773972,
+  "5": 6968.554141572555,
+  "20": 9247.94011695045
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

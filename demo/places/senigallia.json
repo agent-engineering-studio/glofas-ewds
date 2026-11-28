@@ -1,0 +1,31 @@
+{
+ "id": "senigallia",
+ "name": "Senigallia",
+ "lon": 13.215,
+ "lat": 43.713,
+ "river": {
+  "cell": [
+   13.175,
+   43.725
+  ],
+  "size": 33.35304230787432,
+  "distance_km": 3.4805261113172388,
+  "own_cell": [
+   13.275,
+   43.725
+  ],
+  "own_size": null
+ },
+ "thresholds": {
+  "2": 33.35304230787432,
+  "5": 53.724713464111915,
+  "20": 80.15037208187618
+ },
+ "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+ "history": {
+  "source": null,
+  "fetched": null,
+  "days": {}
+ },
+ "runs": []
+}

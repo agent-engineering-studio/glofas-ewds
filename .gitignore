@@ -12,3 +12,9 @@ htmlcov/
 # zensical
 site/
 .cache/
+
+# Data downloaded by `make data` and `docker compose run --rm init`.
+data/
+.env
+node_modules/
+.next/

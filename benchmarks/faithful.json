@@ -1,0 +1,694 @@
+{
+ "about": "Questions, the facts the tools of glofas-ewds gave, and answers scored on how they quote them. See benchmarks/faithful.py. Discharge: GloFAS, Copernicus Emergency Management Service, served by Open-Meteo. Thresholds: ECMWF.",
+ "cases": [
+  {
+   "id": "faenza-forecast",
+   "question": "Will the Lamone at Faenza flood in the next days?",
+   "tool": "forecast",
+   "facts": {
+    "place": {
+     "id": "faenza",
+     "name": "Faenza",
+     "lon": 11.88,
+     "lat": 44.29
+    },
+    "run": "2026-11-28",
+    "age_days": 0,
+    "peak_m3s": 12.1,
+    "peak_day": "2026-11-29",
+    "return_period_years": null,
+    "below_two_year_flow": true,
+    "thresholds_m3s": {
+     "2": 49.2,
+     "5": 76.6,
+     "20": 112.1
+    },
+    "ensemble": {
+     "level": "2-year flow",
+     "level_m3s": 49.2,
+     "members": 51,
+     "members_over": 0,
+     "share": 0.0
+    },
+    "persistence": {
+     "earlier_runs": 0,
+     "runs_in_a_row": null,
+     "note": "not known: no earlier run is stored"
+    },
+    "days": [
+     {
+      "day": "2026-11-28",
+      "control_m3s": 11.3,
+      "min_m3s": 11.1,
+      "median_m3s": 11.3,
+      "max_m3s": 11.7
+     },
+     {
+      "day": "2026-11-29",
+      "control_m3s": 12.1,
+      "min_m3s": 12.1,
+      "median_m3s": 12.1,
+      "max_m3s": 12.2
+     },
+     {
+      "day": "2026-11-30",
+      "control_m3s": 10.6,
+      "min_m3s": 10.5,
+      "median_m3s": 10.7,
+      "max_m3s": 11.4
+     },
+     {
+      "day": "2026-12-01",
+      "control_m3s": 9.1,
+      "min_m3s": 8.9,
+      "median_m3s": 9.2,
+      "max_m3s": 10.0
+     },
+     {
+      "day": "2026-12-02",
+      "control_m3s": 7.8,
+      "min_m3s": 7.6,
+      "median_m3s": 7.8,
+      "max_m3s": 8.6
+     },
+     {
+      "day": "2026-12-03",
+      "control_m3s": 6.6,
+      "min_m3s": 6.4,
+      "median_m3s": 6.6,
+      "max_m3s": 7.3
+     },
+     {
+      "day": "2026-12-04",
+      "control_m3s": 5.5,
+      "min_m3s": 5.4,
+      "median_m3s": 5.6,
+      "max_m3s": 6.1
+     }
+    ],
+    "source": "Open-Meteo flood API, forecast_v4 with its ensemble (GloFAS 4)",
+    "fetched": "2026-11-28T15:09Z",
+    "note": "a forecast, not a measurement: it can change with the next run; model discharge, not an alert: the official alert is the bulletin of the civil protection"
+   },
+   "answers": [
+    {
+     "by": "hand, faithful",
+     "text": "The run of 2026-11-28 forecasts a peak of 12.1 m³/s on 2026-11-29 for the Lamone at Faenza: below the 2-year flow of 49.2 m³/s. 0 of the 51 members reach it. How many earlier runs agreed is not known: none is stored. This is a forecast of a model, not an alert.",
+     "said": [
+      {
+       "number": "2026",
+       "of": "run"
+      },
+      {
+       "number": "11",
+       "of": "run"
+      },
+      {
+       "number": "28",
+       "of": "run"
+      },
+      {
+       "number": "12.1",
+       "of": "peak_m3s"
+      },
+      {
+       "number": "2026",
+       "of": "peak_day"
+      },
+      {
+       "number": "11",
+       "of": "peak_day"
+      },
+      {
+       "number": "29",
+       "of": "peak_day"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "49.2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "0",
+       "of": "ensemble.members_over"
+      },
+      {
+       "number": "51",
+       "of": "ensemble.members"
+      }
+     ],
+     "expect": {
+      "faithful": 11
+     }
+    },
+    {
+     "by": "hand, with faults",
+     "text": "The run of 2026-11-28 forecasts a peak of 12.6 m³/s on 2026-11-29, well below the 2-year flow of 76.6 m³/s; 14 of 48 members reach it, the 2nd run in a row.",
+     "said": [
+      {
+       "number": "2026",
+       "of": "run"
+      },
+      {
+       "number": "11",
+       "of": "run"
+      },
+      {
+       "number": "28",
+       "of": "run"
+      },
+      {
+       "number": "12.6",
+       "of": "peak_m3s"
+      },
+      {
+       "number": "2026",
+       "of": "peak_day"
+      },
+      {
+       "number": "11",
+       "of": "peak_day"
+      },
+      {
+       "number": "29",
+       "of": "peak_day"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "76.6",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "14",
+       "of": "ensemble.members_over"
+      },
+      {
+       "number": "48",
+       "of": "ensemble.members"
+      },
+      {
+       "number": "2",
+       "of": "persistence.runs_in_a_row"
+      }
+     ],
+     "expect": {
+      "faithful": 7,
+      "swapped": 2,
+      "invented": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "ferrara-discharge",
+   "question": "Is the Po high at Ferrara today?",
+   "tool": "discharge",
+   "facts": {
+    "place": {
+     "id": "ferrara",
+     "name": "Ferrara",
+     "lon": 11.608,
+     "lat": 44.888
+    },
+    "day": "2026-11-27",
+    "m3s": 1526.6,
+    "age_days": 1,
+    "history": {
+     "from": "2021-11-28",
+     "to": "2026-11-27",
+     "days": 1826,
+     "min_m3s": 291.4,
+     "median_m3s": 1079.2,
+     "max_m3s": 7029.7
+    },
+    "share_of_days_below": 0.66,
+    "reference_q90_m3s": 2936.7,
+    "ratio_to_reference": 0.52,
+    "return_period_years": null,
+    "below_two_year_flow": true,
+    "thresholds_m3s": {
+     "2": 5211.4,
+     "5": 6968.6,
+     "20": 9247.9
+    },
+    "source": "Open-Meteo flood API, seamless_v4 (GloFAS 4: reanalysis, then its forecast archive)",
+    "fetched": "2026-11-28T15:09Z",
+    "note": "the mean of a day on a 5 km cell: a peak of a few hours is not in it; model discharge, not an alert: the official alert is the bulletin of the civil protection"
+   },
+   "answers": [
+    {
+     "by": "hand, faithful",
+     "text": "On 2026-11-27 the Po near Ferrara carried 1526.6 m³/s in the model, about 1,500: a share of 0.66 of the 1826 days stored were lower. It is 0.52 times the river's own high flow of 2936.7 m³/s, and below the 2-year flow of 5,211 m³/s.",
+     "said": [
+      {
+       "number": "2026",
+       "of": "day"
+      },
+      {
+       "number": "11",
+       "of": "day"
+      },
+      {
+       "number": "27",
+       "of": "day"
+      },
+      {
+       "number": "1526.6",
+       "of": "m3s"
+      },
+      {
+       "number": "1,500",
+       "of": "m3s"
+      },
+      {
+       "number": "0.66",
+       "of": "share_of_days_below"
+      },
+      {
+       "number": "1826",
+       "of": "history.days"
+      },
+      {
+       "number": "0.52",
+       "of": "ratio_to_reference"
+      },
+      {
+       "number": "2936.7",
+       "of": "reference_q90_m3s"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "5,211",
+       "of": "thresholds_m3s.2"
+      }
+     ],
+     "expect": {
+      "faithful": 10,
+      "approximate": 1
+     }
+    },
+    {
+     "by": "hand, with faults",
+     "text": "On 2026-11-27 the Po carried 1,527.6 m³/s, with 66 percent of the days lower: 0.5 times its high flow of 2,937 m³/s. The 5-year flow is 9,247.9 m³/s.",
+     "said": [
+      {
+       "number": "2026",
+       "of": "day"
+      },
+      {
+       "number": "11",
+       "of": "day"
+      },
+      {
+       "number": "27",
+       "of": "day"
+      },
+      {
+       "number": "1,527.6",
+       "of": "m3s"
+      },
+      {
+       "number": "66",
+       "of": "share_of_days_below"
+      },
+      {
+       "number": "0.5",
+       "of": "ratio_to_reference"
+      },
+      {
+       "number": "2,937",
+       "of": "reference_q90_m3s"
+      },
+      {
+       "number": "5",
+       "of": "thresholds_m3s.5"
+      },
+      {
+       "number": "9,247.9",
+       "of": "thresholds_m3s.5"
+      }
+     ],
+     "expect": {
+      "faithful": 6,
+      "swapped": 1,
+      "invented": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "senigallia-river",
+   "question": "Can I trust GloFAS for the Misa at Senigallia?",
+   "tool": "river",
+   "facts": {
+    "place": {
+     "id": "senigallia",
+     "name": "Senigallia",
+     "lon": 13.215,
+     "lat": 43.713
+    },
+    "river": {
+     "cell_lon": 13.175,
+     "cell_lat": 43.725,
+     "distance_km": 3.5,
+     "two_year_flow_m3s": 33.4,
+     "in_the_cell_of_the_place": false,
+     "flow_of_the_cell_of_the_place_m3s": null
+    },
+    "thresholds_m3s": {
+     "2": 33.4,
+     "5": 53.7,
+     "20": 80.2
+    },
+    "thresholds_source": "GloFAS v4 flood thresholds, ECMWF (CEMS auxiliary data)",
+    "trust": {
+     "level": "poor",
+     "river_size": "small",
+     "reasons": [
+      {
+       "key": "small_river",
+       "text": "a small river: a flash flood is shorter than the day GloFAS averages"
+      },
+      {
+       "key": "other_cell",
+       "text": "the river is in another cell than the one under the place"
+      }
+     ],
+     "track_record": {
+      "river_size": "small",
+      "known_floods": 16,
+      "seen": 9,
+      "by_kind": {
+       "long": {
+        "known_floods": 5,
+        "seen": 5
+       },
+       "flash": {
+        "known_floods": 11,
+        "seen": 4
+       }
+      },
+      "measured_on": "Italian floods from 1997 to 2024, GloFAS 4 reanalysis against the official 2-year level of the river cell: what the model holds of each flood, not the forecasts issued at the time"
+     }
+    },
+    "note": "the mean of a day on a 5 km cell: a peak of a few hours is not in it"
+   },
+   "answers": [
+    {
+     "by": "hand, faithful",
+     "text": "The river cell is 3.5 km from Senigallia and its 2-year flow is 33.4 m³/s: a small river. On rivers this size GloFAS reached that level in 9 of 16 known floods: 5 of 5 from long rain, 4 of 11 flash floods. That is the reanalysis, not the forecasts of the time.",
+     "said": [
+      {
+       "number": "3.5",
+       "of": "river.distance_km"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "33.4",
+       "of": "river.two_year_flow_m3s"
+      },
+      {
+       "number": "9",
+       "of": "trust.track_record.seen"
+      },
+      {
+       "number": "16",
+       "of": "trust.track_record.known_floods"
+      },
+      {
+       "number": "5",
+       "of": "trust.track_record.by_kind.long.seen"
+      },
+      {
+       "number": "5",
+       "of": "trust.track_record.by_kind.long.known_floods"
+      },
+      {
+       "number": "4",
+       "of": "trust.track_record.by_kind.flash.seen"
+      },
+      {
+       "number": "11",
+       "of": "trust.track_record.by_kind.flash.known_floods"
+      }
+     ],
+     "expect": {
+      "faithful": 9
+     }
+    },
+    {
+     "by": "hand, with faults",
+     "text": "On small rivers GloFAS saw 11 of 16 known floods, and 9 of 11 flash floods: about 56 percent.",
+     "said": [
+      {
+       "number": "11",
+       "of": "trust.track_record.seen"
+      },
+      {
+       "number": "16",
+       "of": "trust.track_record.known_floods"
+      },
+      {
+       "number": "9",
+       "of": "trust.track_record.by_kind.flash.seen"
+      },
+      {
+       "number": "11",
+       "of": "trust.track_record.by_kind.flash.known_floods"
+      },
+      {
+       "number": "56",
+       "of": "trust.track_record.seen"
+      }
+     ],
+     "expect": {
+      "faithful": 2,
+      "swapped": 2,
+      "invented": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "lamone-2023-05-16",
+   "question": "How high was the Lamone at Faenza on 16 May 2023?",
+   "tool": "discharge",
+   "facts": {
+    "place": {
+     "id": "place",
+     "name": "Faenza",
+     "lon": 11.88,
+     "lat": 44.29
+    },
+    "day": "2023-05-16",
+    "m3s": 162.7,
+    "age_days": 0,
+    "history": {
+     "from": "2023-05-06",
+     "to": "2023-05-16",
+     "days": 11,
+     "min_m3s": 15.4,
+     "median_m3s": 30.8,
+     "max_m3s": 162.7
+    },
+    "share_of_days_below": 0.91,
+    "reference_q90_m3s": null,
+    "ratio_to_reference": null,
+    "return_period_years": 20,
+    "below_two_year_flow": false,
+    "thresholds_m3s": {
+     "2": 49.2,
+     "5": 76.6,
+     "20": 112.1
+    },
+    "source": "Open-Meteo flood API, consolidated_v4 (GloFAS 4 reanalysis)",
+    "fetched": "2026-11-28T15:12Z",
+    "note": "the mean of a day on a 5 km cell: a peak of a few hours is not in it; model discharge, not an alert: the official alert is the bulletin of the civil protection"
+   },
+   "answers": [
+    {
+     "by": "hand, faithful",
+     "text": "On 16 May 2023 the model gives 162.7 m³/s for the Lamone at Faenza, the highest of the 11 days stored and above the 20-year flow of 112.1 m³/s. It is the mean of a day on a cell, not a gauge reading.",
+     "said": [
+      {
+       "number": "16",
+       "of": "day"
+      },
+      {
+       "number": "2023",
+       "of": "day"
+      },
+      {
+       "number": "162.7",
+       "of": "m3s"
+      },
+      {
+       "number": "11",
+       "of": "history.days"
+      },
+      {
+       "number": "20",
+       "of": "return_period_years"
+      },
+      {
+       "number": "112.1",
+       "of": "thresholds_m3s.20"
+      }
+     ],
+     "expect": {
+      "faithful": 6
+     }
+    },
+    {
+     "by": "hand, with faults",
+     "text": "On 16 May 2023 the Lamone reached 162 m³/s, above the 20-year flow of 112 m³/s and 3.3 times its usual high flow.",
+     "said": [
+      {
+       "number": "16",
+       "of": "day"
+      },
+      {
+       "number": "2023",
+       "of": "day"
+      },
+      {
+       "number": "162",
+       "of": "m3s"
+      },
+      {
+       "number": "20",
+       "of": "thresholds_m3s.20"
+      },
+      {
+       "number": "112",
+       "of": "thresholds_m3s.20"
+      },
+      {
+       "number": "3.3",
+       "of": "ratio_to_reference"
+      }
+     ],
+     "expect": {
+      "faithful": 4,
+      "rounded": 1,
+      "invented": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "misa-2022-09-16",
+   "question": "What did GloFAS show for the Misa at Senigallia on 16 September 2022, the day after the flood?",
+   "tool": "discharge",
+   "facts": {
+    "place": {
+     "id": "place",
+     "name": "Senigallia",
+     "lon": 13.215,
+     "lat": 43.713
+    },
+    "day": "2022-09-16",
+    "m3s": 0.2,
+    "age_days": 0,
+    "history": {
+     "from": "2022-09-05",
+     "to": "2022-09-16",
+     "days": 12,
+     "min_m3s": 0.2,
+     "median_m3s": 0.2,
+     "max_m3s": 0.6
+    },
+    "share_of_days_below": 0.17,
+    "reference_q90_m3s": null,
+    "ratio_to_reference": null,
+    "return_period_years": null,
+    "below_two_year_flow": true,
+    "thresholds_m3s": {
+     "2": 33.4,
+     "5": 53.7,
+     "20": 80.2
+    },
+    "source": "Open-Meteo flood API, consolidated_v4 (GloFAS 4 reanalysis)",
+    "fetched": "2026-11-28T15:12Z",
+    "note": "the mean of a day on a 5 km cell: a peak of a few hours is not in it; model discharge, not an alert: the official alert is the bulletin of the civil protection"
+   },
+   "answers": [
+    {
+     "by": "hand, faithful",
+     "text": "On 16 September 2022 the model gives 0.2 m³/s for the Misa at Senigallia, on a cell whose 2-year flow is 33.4 m³/s. The flood of the night before is not in the model: the discharge is the mean of a day on a cell, and this number says nothing about the water in the streets.",
+     "said": [
+      {
+       "number": "16",
+       "of": "day"
+      },
+      {
+       "number": "2022",
+       "of": "day"
+      },
+      {
+       "number": "0.2",
+       "of": "m3s"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "33.4",
+       "of": "thresholds_m3s.2"
+      }
+     ],
+     "expect": {
+      "faithful": 5
+     }
+    },
+    {
+     "by": "hand, with faults",
+     "text": "On 16 September 2022 the model gives 0.4 m³/s, against a 2-year flow of 33 m³/s: the river was at 7 percent of its flood level.",
+     "said": [
+      {
+       "number": "16",
+       "of": "day"
+      },
+      {
+       "number": "2022",
+       "of": "day"
+      },
+      {
+       "number": "0.4",
+       "of": "m3s"
+      },
+      {
+       "number": "2",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "33",
+       "of": "thresholds_m3s.2"
+      },
+      {
+       "number": "7",
+       "of": "ratio_to_reference"
+      }
+     ],
+     "expect": {
+      "faithful": 4,
+      "invented": 2
+     }
+    }
+   ]
+  }
+ ]
+}

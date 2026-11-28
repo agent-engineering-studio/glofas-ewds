@@ -9,7 +9,7 @@ right grid cell.
 [![docs](https://img.shields.io/badge/docs-agentengineering.it-blue)](https://agentengineering.it/glofas-ewds/)
 ![python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
-![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![coverage](https://img.shields.io/badge/coverage-99%25-brightgreen)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/agent-engineering-studio/glofas-ewds/blob/main/LICENSE)
 
 ```python
@@ -28,11 +28,20 @@ under the point (16 m³/s); one cell west, 147 m³/s. Drawn by
 <a href="https://github.com/agent-engineering-studio/glofas-ewds/blob/main/docs/make_images.py"><code>docs/make_images.py</code></a>.</sub>
 
 - [What is it, in 30 seconds](#what-is-it-in-30-seconds)
+- [What it sees, and what it does not](#what-it-sees-and-what-it-does-not)
 - [Who is it for](#who-is-it-for)
-- [Quick start](#quick-start)
+- [Try it in two minutes, with no account](#try-it-in-two-minutes-with-no-account)
+- [Run it locally](#run-it-locally)
+- [The page for a municipality](#the-page-for-a-municipality)
+- [Quick start with the EWDS](#quick-start-with-the-ewds)
 - [How it works](#how-it-works)
+- [How far to trust a river](#how-far-to-trust-a-river)
+- [What stands behind a forecast peak](#what-stands-behind-a-forecast-peak)
+- [For assistants: facts, not guesses](#for-assistants-facts-not-guesses)
 - [Recipes](#recipes)
+- [Notebooks](#notebooks)
 - [The traps we already fell into](#the-traps-we-already-fell-into)
+- [By source, not by hazard](#by-source-not-by-hazard)
 - [API at a glance](#api-at-a-glance)
 - [Data licence and credits](#data-licence-and-credits)
 
@@ -57,7 +66,41 @@ readers that get those right.
 | 📦 | **Downloads you can re-run**: one file per month or run, nothing asked twice, never half a file left behind |
 | 📈 | **Numbers per node**: daily series, forecast peaks, FWI components, for your own list of points |
 | 📏 | **A reference per river**: `references` and `discharge_ratio`, the forecast peak against the node's own ordinary high flow |
-| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy; `cdsapi` and `netCDF4` are extras |
+| 🏞️ | **The river of a place**: `nearest_river` finds the cell that holds the river near a town, on the official 2-year flow of every cell |
+| ⚖️ | **How far to trust it**: `trust` gives a level per node, with the record of 41 known floods behind it |
+| 🗳️ | **What stands behind a forecast**: `credibility` counts the members and the runs that agree, as facts, with no verdict |
+| 🤖 | **Facts for assistants**: `Facts`, an MCP server and `check_text`: the numbers come from the data, a model may explain them, never invent them |
+| 🏛️ | **A page for a municipality**: the river, its history, the forecast and its return period, from data already on disk |
+| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy; `cdsapi`, `netCDF4` and `mcp` are extras |
+
+## What it sees, and what it does not
+
+**GloFAS does not see flash floods, and this library cannot make it.** That is
+its headline limit, and it is measured.
+
+We took 41 Italian floods since 1997 and asked, on the river cell nearest each
+place: did the model reach its own official 2-year flow on the days of the
+flood?
+
+- **Floods from days of wide rain: 25 of 28.** The Po in 2000 at 1.98 times
+  its 2-year flow, the Lamone at Faenza on 16 May 2023 at 3.31 times, on a
+  small river. The three misses are near misses (0.85 to 0.96 of the level).
+- **Flash floods: 4 of 13.** The Misa at Senigallia, 15 September 2022: the
+  model gives **0.4 m³/s on a cell whose 2-year flood is 33.4 m³/s**. The
+  Magra at Aulla in 2011: 0.26 of the level. The Bisagno in Genoa, twice.
+
+The reason is in what the data is: the mean of a day, on a cell of about 5 km,
+from a model fed with rain on a much coarser grid. Six hours of storm on a
+basin of a few hundred km² are not in it. No threshold, ratio or percentile
+finds a flood that is not in the data.
+
+This is the **reanalysis**: the model run on the weather as it was later
+known, so it is the most the model can hold of an event. It is not a test of
+the forecasts issued in those days, which needs the archive of past forecasts
+and was not done. 41 floods are few, all Italian, three in the south: read the
+counts, not percentages. The whole table is in
+[the benchmark](https://agentengineering.it/glofas-ewds/benchmark/), and CI
+fails if the library quotes numbers the data do not give.
 
 ## Who is it for
 
@@ -76,7 +119,106 @@ points (the whole 0.1° lattice of Italy plus 20,000 random ones) it picks the
 same cell as Limen's own code, and every request and reader gives identical
 results.
 
-## Quick start
+## Try it in two minutes, with no account
+
+```bash
+pip install "glofas-ewds[netcdf]"
+glofas-ewds init --place "Faenza,11.88,44.29"   # finds the river, downloads its data
+glofas-ewds facts faenza --about forecast
+```
+
+`init` downloads the three official threshold files once (about 520 MB, from
+ECMWF, no account), finds the river cell of the place on them, and asks the
+public Open-Meteo flood API for five years of history and the newest forecast
+with its 51 members. Everything goes to a **store** on disk
+(`$DATA_ROOT/glofas-ewds`, else `~/.cache/glofas-ewds`); every command after
+that reads the store, not the network.
+
+```text
+$ glofas-ewds init --place "Faenza,11.88,44.29" --place "Senigallia,13.215,43.713"
+2 places, 2 with a river; history for 2, forecast for 2
+  faenza: river cell 11.875, 44.275 at 1.7 km, 2-year flow 49.2 m³/s
+  senigallia: river cell 13.175, 43.725 at 3.5 km, 2-year flow 33.4 m³/s
+```
+
+| Command | What it does |
+|---|---|
+| `glofas-ewds init --place "Name,lon,lat"` | find the river of each place and download its data (`--places file.csv` for many) |
+| `glofas-ewds update` | the newest forecast and the missing days, for every place: schedule this once a day |
+| `glofas-ewds places` | the places of the store and how old their data are |
+| `glofas-ewds facts faenza` | the facts of a place as JSON (`--about river`, `discharge`, `forecast`) |
+| `glofas-ewds find 11.88 44.29` | the river cell nearest a point and how far to trust it, storing nothing |
+| `glofas-ewds check text.md facts.json` | are all the numbers of a text in the facts? |
+| `glofas-ewds mcp` | the MCP server (`--http` for a port) |
+| `glofas-ewds thresholds` | download the official threshold files only |
+
+`--source ewds` on `init` and `update` asks Copernicus itself instead of
+Open-Meteo: see [Quick start with the EWDS](#quick-start-with-the-ewds).
+
+## Run it locally
+
+With Docker alone:
+
+```bash
+git clone https://github.com/agent-engineering-studio/glofas-ewds
+cd glofas-ewds
+docker compose up          # the demo, on http://localhost:3008
+```
+
+The first `up` runs `init` once: it puts six places in the store (Faenza,
+Ferrara, Firenze, Roma, Senigallia, Gioia del Colle) and downloads their data
+from Open-Meteo, in a few seconds and with no key.
+
+| | Command | Where |
+|---|---|---|
+| The demo | `docker compose up` | <http://localhost:3008> |
+| The MCP server | `docker compose --profile mcp up mcp` | <http://localhost:8773/mcp> |
+| Jupyter with the notebooks | `docker compose --profile notebooks up notebooks` | <http://localhost:8886> |
+| The newest forecast | `docker compose run --rm update` | |
+| The command line | `docker compose run --rm cli --help` | |
+| Python | `docker compose run --rm python` | |
+
+The containers have fixed names (`glofas-ewds-api`, `glofas-ewds-web`,
+`glofas-ewds-mcp`, `glofas-ewds-notebooks`), and the ports are chosen not to
+clash with the sister libraries; change them in `.env` (see `.env.example`).
+The data live in `./data/glofas-ewds`, or in `$DATA_ROOT/glofas-ewds` when you
+share a data root with other tools.
+
+Without Docker, with [uv](https://docs.astral.sh/uv/) and Node:
+
+```bash
+make init    # install everything, download the data of the demo
+make demo    # the demo, on http://localhost:3008
+make help    # every target
+```
+
+## The page for a municipality
+
+<img alt="The page of the demo for Faenza, in Italian: a notice that this is model discharge and not an alert, how old the data are, a card on the river with a trust level of «scarsa» and the count of known floods, a card with the last discharge of 10.7 m³/s and a chart of the last year, a card with the forecast peak." src="https://raw.githubusercontent.com/agent-engineering-studio/glofas-ewds/main/docs/images/demo-comune.png" width="420">
+
+`demo/web` is a page a public body can put on its own site: the river nearest
+the town, how far GloFAS can be trusted there, the last discharge against the
+river's own history, the forecast peak and its return period with the members
+and the runs behind it. In Italian and in English, built with Bootstrap Italia.
+
+- It reads **data already downloaded**: the EWDS needs an account and a queue
+  of minutes, a public page cannot wait. So it says first how old its data
+  are, and warns when they are old.
+- It opens on the place in `GLOFAS_EWDS_PLACE`, or on `?place=` in the address.
+  Add your town with `glofas-ewds init --place "Name,lon,lat"` and refresh it
+  with `glofas-ewds update` once a day.
+- It computes no number: everything it shows comes from `Facts`.
+- **It is not an alert service** and is not meant to become one: no flooded
+  areas, no rain, no risk level. The alert is the bulletin of the civil
+  protection, and the page says so on every screen.
+
+Before you publish it, put a reverse proxy with HTTPS in front of it: see
+[SECURITY.md](https://github.com/agent-engineering-studio/glofas-ewds/blob/main/SECURITY.md).
+
+## Quick start with the EWDS
+
+The Early Warning Data Store is the source of record: Copernicus itself, the
+whole grid in one request, the reanalysis from 1979.
 
 ```bash
 pip install "glofas-ewds[ewds,netcdf]"
@@ -119,9 +261,10 @@ asyncio.run(main())
 ```
 
 Each EWDS request waits in a queue, often for minutes; `EwdsClient` waits in a
-thread, so your event loop keeps serving. No live output is shown here: this
-release was built without an EWDS key, and the readers were checked against
-synthetic files and against Limen's code.
+thread, so your event loop keeps serving. No live output is shown here: the
+releases were built without an EWDS key, and the readers are checked against
+synthetic files, against Limen's code and, every week, against the live EWDS
+(`live.yml`).
 
 ## How it works
 
@@ -143,6 +286,93 @@ flowchart LR
 percentile: the Lamone's 90 m³/s is 6.3 times its ordinary high flow, the
 Toce's 600 only 3.3. Real GloFAS 4 data via Open-Meteo, on the cell of the nine
 around each town with the largest mean flow.</sub>
+
+## How far to trust a river
+
+A 0.05° cell is not a river, and a small stream is in no cell at all.
+`nearest_river` finds the cell that holds the river of a place; `trust` says
+how far the discharge of that cell can be trusted, by the **size of the
+river**: the official 2-year flow of its cell.
+
+```python
+from glofas_ewds import local, trust
+
+files = local.download_thresholds(local.data_folder())  # 520 MB, once
+place = local.locate("Senigallia", 13.215, 43.713, files)
+place.river  # River(cell=(13.175, 43.725), size=33.4, distance_km=3.5, ...)
+trust(
+    place.river
+)  # Trust(level='poor', size='small', reasons=('small_river', 'other_cell'), seen=9, known=16)
+```
+
+| River size | 2-year flow | Level | Long rain: seen of known | Flash floods: seen of known |
+|---|---|---|---|---|
+| large | 300 m³/s and more | good | 16 of 18 | 0 of 1 |
+| medium | 100 to 300 m³/s | fair | 4 of 5 | 0 of 1 |
+| small | under 100 m³/s | poor | 5 of 5 | 4 of 11 |
+| none | no river cell within reach | none | | |
+
+A river cell more than 5 km from the place is never better than `fair`: it may
+be another river. `nearest_river` finds the **largest** river within 10 km, so
+Campi Bisenzio gets the Arno unless you pass a smaller radius.
+
+What the level cannot see: dams and diversions (two of the three near misses
+on long rain are the Tiber and the Adige, held back upstream while the model's
+thresholds are not), and a levee that breaks. The level is about the model,
+not about the danger.
+
+## What stands behind a forecast peak
+
+One control run over a threshold is the weakest alarm there is. `credibility`
+adds what is already in the data: how many of the 51 members reach the 2-year
+flow, and how many runs in a row forecast it for the same days.
+
+```python
+from glofas_ewds import credibility
+
+credibility(members, run, thresholds, previous=[(earlier_run, earlier_members), ...])
+# Credibility(peak=162.7, peak_day=date(2023, 5, 16), years=20, level=49.2,
+#             members=51, members_over=45, share=0.88, earlier_runs=2, runs_in_a_row=3)
+```
+
+It holds **facts, not a verdict**: no score, no level of alert. Holding an
+alarm back on three members out of 51 is the decision of whoever raises it.
+With no earlier run stored, `runs_in_a_row` is `None`: not known, which is not
+"the first run to say it". Nobody measured yet how often a peak with a given
+share of members is followed by a flood: that needs years of archived
+forecasts (`cems-glofas-reforecast`), and is the next step.
+
+## For assistants: facts, not guesses
+
+The rule of every AI feature here: **the numbers come from the data; a model
+may explain them, never invent them.**
+
+- **`Facts`** answers with plain dictionaries: every number with the river
+  cell it was read from, its source, when it was fetched and how many days old
+  it is. `None` means not known, never "low".
+- **The MCP server** serves them as tools (`places`, `river`, `discharge`,
+  `forecast`, `summary`, `check_text`), from the store, with no network:
+
+  ```bash
+  pip install "glofas-ewds[mcp]"
+  claude mcp add glofas-ewds -- glofas-ewds mcp
+  ```
+
+- **`check_text(text, facts)`** returns the numbers of a text that are in none
+  of the facts: for an answer a model wrote, or a note someone rewrote.
+
+  ```python
+  check_text("The Lamone reached 180 m³/s, 3.3 times its high flow.", facts)  # ['180', '3.3']
+  ```
+
+- **The faithfulness set** (`benchmarks/faithful.py`, in CI) measures what the
+  check lets through: of 15 faults written on purpose in hand-made answers,
+  `check_text` finds the 10 that are invented or wrongly rounded and **none of
+  the 5 that are swapped** (a real figure said of the wrong thing). No model
+  wrote those answers: measuring one is the next step.
+- **For coding agents**: [`llms.txt`](https://agentengineering.it/glofas-ewds/llms.txt),
+  [`llms-full.txt`](https://agentengineering.it/glofas-ewds/llms-full.txt) and
+  the [agent skill](https://github.com/agent-engineering-studio/glofas-ewds/blob/main/skills/glofas-ewds/SKILL.md).
 
 ## Recipes
 
@@ -199,6 +429,13 @@ levels = {n: return_levels(annual_maxima(d).values()) for n, d in by_day.items()
 # {(11.88, 44.29): {2: ..., 5: ..., 20: ...}}; None below 20 complete years
 ```
 
+## Notebooks
+
+Four notebooks, saved with their results, in
+[`notebooks/`](https://github.com/agent-engineering-studio/glofas-ewds/tree/main/notebooks):
+the river of a town, the 41 floods we know, what stands behind a forecast
+peak, facts not guesses. `make notebooks` runs them again.
+
 ## The traps we already fell into
 
 1. **Open-Meteo's numbers belong to the cell one step east.** Open-Meteo
@@ -246,10 +483,29 @@ levels = {n: return_levels(annual_maxima(d).values()) for n, d in by_day.items()
     consolidated history and one from Open-Meteo's recent history are not the
     same series: compare them on consolidated days only.
 
+12. **Open-Meteo's reanalysis starts in 1997.** On 28 November 2026
+    `consolidated_v4` answered nothing before 1 January 1997: the floods of
+    November 1994 are not there. The EWDS has the reanalysis from 1979.
+13. **The river of a town is not the largest cell nearby.** Within 10 km of
+    Campi Bisenzio the largest cell is the Arno (2-year flow 349.9 m³/s), 5 km
+    south; the Bisenzio is the cell under the town (32.4). `nearest_river`
+    takes a radius, and `River.distance_km` says how far it went.
+
 These are measurements, each with its date, not promises from Copernicus or
 Open-Meteo. `tests/test_live.py` measures them again every week against the
 real services ([`live.yml`](https://github.com/agent-engineering-studio/glofas-ewds/blob/main/.github/workflows/live.yml)); a failure opens an
 issue whose assertion says which fact moved and what to change.
+
+## By source, not by hazard
+
+This library is organised by **where the data comes from**, the Early Warning
+Data Store, not by the hazard it describes. So the Copernicus fire danger
+(`cems-fire-historical-v1`: `fire_request`, `download_fire`, `fire_values`)
+lives **here**, next to the river discharge, because it shares the EWDS
+requests, the monthly downloads and the cell arithmetic. Do not look for it in
+a wildfire library: [`fwi-chain`](https://github.com/agent-engineering-studio/fwi-chain)
+computes the Fire Weather Index from weather, with no dependency and no
+download; the official index to compare it with is here.
 
 ## API at a glance
 
@@ -268,6 +524,14 @@ issue whose assertion says which fact moved and what to change.
 | `flood_label` | a forecast peak as "above the 5-year flood", with the day of the peak |
 | `forecast_peak_days`, `peak_day` | the day a forecast peaks, per node |
 | `reference_before`, `peak_ratios` | a replay: the reference from the days before a window, and the ratio a forecast would have given each day |
+| `nearest_river(sizes, lon, lat, radius_km=10)`, `threshold_window` | the river cell of a place, and the cells around a point to look in |
+| `trust(river)`, `KNOWN_FLOODS` | how far to trust a node, and the record of known floods behind each level |
+| `credibility(members, run, thresholds, previous=())` | members and runs behind a forecast peak, as facts |
+| `Store`, `Place`, `local.locate`, `local.fill_from_open_meteo`, `local.fill_from_ewds_files` | places on disk, and what fills them |
+| `Facts(store)` `.places()` `.river()` `.discharge()` `.forecast()` `.summary()` | the numbers an assistant or a page may quote, with source and age |
+| `check_text(text, facts)` | the numbers of a text that are not in the facts |
+| `openmeteo.flood_url`, `parse_daily`, `parse_members`, `fetch` | the same GloFAS 4 numbers from Open-Meteo, with no key |
+| `point_for_cell(cell)`, `distance_km(a, b)` | the node that reads a cell; kilometres between two points |
 | `candidate_runs(today, latest_saved=None)` | the forecast runs worth trying, newest first |
 | `GlofasEwdsError` | the package's exception |
 
@@ -277,8 +541,11 @@ The full reference is on the [documentation site](https://agentengineering.it/gl
 
 ```bash
 uv sync
-make check   # ruff, mypy --strict, pytest with coverage
-make docs    # the documentation site, built with --strict
+make help    # every target
+make check   # ruff, mypy --strict, pytest with coverage, the two benchmarks
+make docs    # the documentation site, llms.txt and llms-full.txt
+uv run python -m benchmarks.floods     # the 41 floods, as a table
+uv run python -m benchmarks.faithful score
 uv run --group docs python docs/make_images.py   # the README figures
 GLOFAS_EWDS_LIVE=1 CDSAPI_KEY=... uv run --extra ewds pytest -m live --no-cov   # the traps, live
 ```
@@ -295,10 +562,19 @@ GLOFAS_EWDS_LIVE=1 CDSAPI_KEY=... uv run --extra ewds pytest -m live --no-cov   
 - **Fire danger (`cems-fire-historical-v1`).** © Copernicus Emergency
   Management Service, under the licence stated on its EWDS page, to be
   accepted once there.
-- **The figures** use GloFAS 4 discharge served by the
-  [Open-Meteo flood API](https://open-meteo.com/en/docs/flood-api)
-  ([CC BY 4.0](https://open-meteo.com/en/license)). Contains modified
-  Copernicus Emergency Management Service information 2026.
+- **The official thresholds** are the GloFAS v4 flood thresholds ECMWF
+  publishes as
+  [CEMS auxiliary data](https://confluence.ecmwf.int/display/CEMS/Auxiliary+Data).
+- **Open-Meteo** is a third party. Its
+  [flood API](https://open-meteo.com/en/docs/flood-api) serves the same
+  GloFAS 4 numbers under its own terms and attribution
+  ([CC BY 4.0](https://open-meteo.com/en/license), free for non-commercial
+  use, 10,000 calls a day): the default source of `glofas-ewds init`, of the
+  demo, of the notebooks, of the benchmark and of the figures. The equality
+  with the EWDS is checked every week (`live.yml`); its reanalysis starts in
+  1997, and after 2024 its history is its archive of forecasts. **The EWDS
+  stays the source of record**: use `--source ewds` for anything you publish.
+  Contains modified Copernicus Emergency Management Service information 2026.
 
 This package is not affiliated with Copernicus, ECMWF, the JRC or Open-Meteo.
 Code under [Apache-2.0](https://github.com/agent-engineering-studio/glofas-ewds/blob/main/LICENSE).
