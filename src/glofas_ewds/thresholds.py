@@ -16,6 +16,7 @@ own levels from a node's reanalysis: these are the official ones.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Final
@@ -23,7 +24,7 @@ from typing import Any, Final
 import numpy as np
 
 from glofas_ewds._netcdf import netcdf4
-from glofas_ewds.cells import Node, cell_indices, open_meteo_cell
+from glofas_ewds.cells import Node, cell_indices, distance_km, open_meteo_cell
 from glofas_ewds.errors import GlofasEwdsError
 
 #: Where ECMWF publishes the file of each return period.
@@ -80,6 +81,40 @@ def read_threshold(path: Path, nodes: Sequence[Node]) -> list[float | None]:
     return out
 
 
+def threshold_window(
+    path: Path, longitude: float, latitude: float, *, radius_km: float = 15.0
+) -> dict[Node, float]:
+    """The cells with a threshold around a point, ``{cell centre: m³/s}``.
+
+    Every cell of the file whose centre is within ``radius_km`` and holds a
+    positive value. What :func:`~glofas_ewds.rivers.nearest_river` looks for a
+    river in: along a channel the 2-year flow is one or two orders of
+    magnitude above the cells beside it.
+    """
+    nc = netcdf4()
+    here = (longitude, latitude)
+    dlat = radius_km / 111.0
+    dlon = dlat / max(math.cos(math.radians(latitude)), 0.1)
+    with nc.Dataset(path) as ds:
+        var, lat, lon = _grid(ds, path)
+        lats = np.asarray(lat[:], dtype=float)
+        lons = np.asarray(lon[:], dtype=float)
+        rows = np.flatnonzero(np.abs(lats - latitude) <= dlat)
+        cols = np.flatnonzero(np.abs(lons - longitude) <= dlon)
+        if not rows.size or not cols.size:
+            return {}
+        r0, c0 = int(rows[0]), int(cols[0])
+        block = np.ma.filled(
+            np.ma.asarray(var[r0 : int(rows[-1]) + 1, c0 : int(cols[-1]) + 1], dtype=float), np.nan
+        )
+    out: dict[Node, float] = {}
+    for i, j in zip(*np.nonzero(np.isfinite(block) & (block > 0)), strict=True):
+        cell = (round(float(lons[c0 + j]), 3), round(float(lats[r0 + i]), 3))
+        if distance_km(here, cell) <= radius_km:
+            out[cell] = float(block[i, j])
+    return out
+
+
 def flood_thresholds(
     files: Mapping[int, Path], nodes: Sequence[Node]
 ) -> dict[Node, dict[int, float | None]]:
@@ -98,4 +133,5 @@ __all__ = [
     "read_threshold",
     "threshold_file_name",
     "threshold_url",
+    "threshold_window",
 ]

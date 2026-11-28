@@ -1,6 +1,6 @@
 [project]
 name = "glofas-ewds"
-version = "0.3.0"
+version = "0.4.0"
 description = "GloFAS river discharge and Copernicus fire danger from the EWDS, on the right grid cell"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -28,6 +28,11 @@ dependencies = [
 [project.optional-dependencies]
 ewds = ["cdsapi>=0.7"]
 netcdf = ["netCDF4>=1.7"]
+# The MCP server (glofas-ewds mcp): the protocol alone, it reads the store.
+mcp = ["mcp>=2.3"]
+
+[project.scripts]
+glofas-ewds = "glofas_ewds.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/glofas-ewds"
@@ -40,6 +45,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "mcp>=2.3",
     "mypy>=1.13",
     "netCDF4>=1.7",
     "pytest>=8.3",

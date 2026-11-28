@@ -1,0 +1,589 @@
+{
+ "seen_of_known": {
+  "large": {
+   "long": [
+    16,
+    18
+   ],
+   "flash": [
+    0,
+    1
+   ]
+  },
+  "medium": {
+   "long": [
+    4,
+    5
+   ],
+   "flash": [
+    0,
+    1
+   ]
+  },
+  "small": {
+   "long": [
+    5,
+    5
+   ],
+   "flash": [
+    4,
+    11
+   ]
+  },
+  "none": {
+   "long": [
+    0,
+    0
+   ],
+   "flash": [
+    0,
+    0
+   ]
+  }
+ },
+ "by_kind": {
+  "long": [
+   25,
+   28
+  ],
+  "flash": [
+   4,
+   13
+  ]
+ },
+ "floods": [
+  {
+   "id": "po-2000",
+   "river": "Po",
+   "place": "Pontelagoscuro",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 5211.4,
+   "peak_m3s": 10326.6,
+   "peak_day": "2000-10-17",
+   "ratio_to_two_year": 1.98,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "po-2009",
+   "river": "Po",
+   "place": "Pontelagoscuro",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 5211.4,
+   "peak_m3s": 7924.0,
+   "peak_day": "2009-04-30",
+   "ratio_to_two_year": 1.52,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "po-2014",
+   "river": "Po",
+   "place": "Pontelagoscuro",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 5211.4,
+   "peak_m3s": 8259.4,
+   "peak_day": "2014-11-18",
+   "ratio_to_two_year": 1.58,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "po-2019",
+   "river": "Po",
+   "place": "Pontelagoscuro",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 5211.4,
+   "peak_m3s": 9140.1,
+   "peak_day": "2019-11-26",
+   "ratio_to_two_year": 1.75,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "dora-baltea-2000",
+   "river": "Dora Baltea",
+   "place": "Ivrea",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 440.8,
+   "peak_m3s": 828.9,
+   "peak_day": "2000-10-15",
+   "ratio_to_two_year": 1.88,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "tanaro-2016",
+   "river": "Tanaro",
+   "place": "Alessandria",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 422.1,
+   "peak_m3s": 1136.6,
+   "peak_day": "2016-11-25",
+   "ratio_to_two_year": 2.69,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "tevere-2008",
+   "river": "Tevere",
+   "place": "Roma",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 2612.2,
+   "peak_m3s": 2248.1,
+   "peak_day": "2008-12-12",
+   "ratio_to_two_year": 0.86,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "tevere-2012",
+   "river": "Tevere",
+   "place": "Roma",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 2612.2,
+   "peak_m3s": 2896.3,
+   "peak_day": "2012-11-12",
+   "ratio_to_two_year": 1.11,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "arno-2014",
+   "river": "Arno",
+   "place": "Pisa",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 663.1,
+   "peak_m3s": 1015.2,
+   "peak_day": "2014-01-31",
+   "ratio_to_two_year": 1.53,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "arno-2019",
+   "river": "Arno",
+   "place": "Pisa",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 663.1,
+   "peak_m3s": 1060.7,
+   "peak_day": "2019-11-17",
+   "ratio_to_two_year": 1.6,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "ombrone-2012",
+   "river": "Ombrone",
+   "place": "Istia d'Ombrone",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 494.3,
+   "peak_m3s": 1195.7,
+   "peak_day": "2012-11-12",
+   "ratio_to_two_year": 2.42,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "serchio-2009",
+   "river": "Serchio",
+   "place": "Vecchiano",
+   "kind": "long",
+   "size": "medium",
+   "two_year_flow_m3s": 240.1,
+   "peak_m3s": 413.0,
+   "peak_day": "2009-12-24",
+   "ratio_to_two_year": 1.72,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "adige-2018",
+   "river": "Adige",
+   "place": "Trento",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 417.4,
+   "peak_m3s": 355.4,
+   "peak_day": "2018-10-30",
+   "ratio_to_two_year": 0.85,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "piave-2018",
+   "river": "Piave",
+   "place": "Ponte di Piave",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 334.8,
+   "peak_m3s": 448.8,
+   "peak_day": "2018-10-30",
+   "ratio_to_two_year": 1.34,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "brenta-2018",
+   "river": "Brenta",
+   "place": "Bassano del Grappa",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 314.0,
+   "peak_m3s": 740.3,
+   "peak_day": "2018-10-29",
+   "ratio_to_two_year": 2.36,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "tagliamento-2018",
+   "river": "Tagliamento",
+   "place": "Latisana",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 736.2,
+   "peak_m3s": 1573.0,
+   "peak_day": "2018-10-29",
+   "ratio_to_two_year": 2.14,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "bacchiglione-2010",
+   "river": "Bacchiglione",
+   "place": "Vicenza",
+   "kind": "long",
+   "size": "medium",
+   "two_year_flow_m3s": 111.3,
+   "peak_m3s": 170.8,
+   "peak_day": "2010-11-01",
+   "ratio_to_two_year": 1.53,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "toce-2020",
+   "river": "Toce",
+   "place": "Candoglia",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 404.5,
+   "peak_m3s": 556.2,
+   "peak_day": "2020-10-03",
+   "ratio_to_two_year": 1.38,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "sesia-2020",
+   "river": "Sesia",
+   "place": "Vercelli",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 511.6,
+   "peak_m3s": 750.6,
+   "peak_day": "2020-10-03",
+   "ratio_to_two_year": 1.47,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "secchia-2014",
+   "river": "Secchia",
+   "place": "Bastiglia",
+   "kind": "long",
+   "size": "medium",
+   "two_year_flow_m3s": 153.0,
+   "peak_m3s": 197.2,
+   "peak_day": "2014-01-18",
+   "ratio_to_two_year": 1.29,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "panaro-2020",
+   "river": "Panaro",
+   "place": "Nonantola",
+   "kind": "long",
+   "size": "medium",
+   "two_year_flow_m3s": 117.0,
+   "peak_m3s": 112.5,
+   "peak_day": "2020-12-06",
+   "ratio_to_two_year": 0.96,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "reno-2019",
+   "river": "Reno",
+   "place": "Casalecchio di Reno",
+   "kind": "long",
+   "size": "small",
+   "two_year_flow_m3s": 97.2,
+   "peak_m3s": 107.9,
+   "peak_day": "2019-02-02",
+   "ratio_to_two_year": 1.11,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "pescara-2013",
+   "river": "Pescara",
+   "place": "Pescara",
+   "kind": "long",
+   "size": "medium",
+   "two_year_flow_m3s": 178.5,
+   "peak_m3s": 278.9,
+   "peak_day": "2013-12-02",
+   "ratio_to_two_year": 1.56,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "bradano-2011",
+   "river": "Bradano",
+   "place": "Metaponto",
+   "kind": "long",
+   "size": "large",
+   "two_year_flow_m3s": 322.5,
+   "peak_m3s": 603.0,
+   "peak_day": "2011-03-02",
+   "ratio_to_two_year": 1.87,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "lamone-2023-05-02",
+   "river": "Lamone",
+   "place": "Faenza",
+   "kind": "long",
+   "size": "small",
+   "two_year_flow_m3s": 49.2,
+   "peak_m3s": 102.3,
+   "peak_day": "2023-05-02",
+   "ratio_to_two_year": 2.08,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "lamone-2023-05-16",
+   "river": "Lamone",
+   "place": "Faenza",
+   "kind": "long",
+   "size": "small",
+   "two_year_flow_m3s": 49.2,
+   "peak_m3s": 162.7,
+   "peak_day": "2023-05-16",
+   "ratio_to_two_year": 3.31,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "lamone-2024",
+   "river": "Lamone",
+   "place": "Faenza",
+   "kind": "long",
+   "size": "small",
+   "two_year_flow_m3s": 49.2,
+   "peak_m3s": 63.3,
+   "peak_day": "2024-09-19",
+   "ratio_to_two_year": 1.29,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "savio-2023",
+   "river": "Savio",
+   "place": "Cesena",
+   "kind": "long",
+   "size": "small",
+   "two_year_flow_m3s": 56.2,
+   "peak_m3s": 165.0,
+   "peak_day": "2023-05-17",
+   "ratio_to_two_year": 2.93,
+   "return_period_years": 20,
+   "seen": true
+  },
+  {
+   "id": "calore-2015",
+   "river": "Calore",
+   "place": "Benevento",
+   "kind": "flash",
+   "size": "large",
+   "two_year_flow_m3s": 479.7,
+   "peak_m3s": 248.5,
+   "peak_day": "2015-10-15",
+   "ratio_to_two_year": 0.52,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "idice-2024",
+   "river": "Idice",
+   "place": "Budrio",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 43.2,
+   "peak_m3s": 68.0,
+   "peak_day": "2024-10-19",
+   "ratio_to_two_year": 1.57,
+   "return_period_years": 5,
+   "seen": true
+  },
+  {
+   "id": "misa-2014",
+   "river": "Misa",
+   "place": "Senigallia",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 33.4,
+   "peak_m3s": 41.2,
+   "peak_day": "2014-05-03",
+   "ratio_to_two_year": 1.23,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "misa-2022",
+   "river": "Misa",
+   "place": "Senigallia",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 33.4,
+   "peak_m3s": 0.4,
+   "peak_day": "2022-09-17",
+   "ratio_to_two_year": 0.01,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "magra-2011",
+   "river": "Magra",
+   "place": "Aulla",
+   "kind": "flash",
+   "size": "medium",
+   "two_year_flow_m3s": 113.3,
+   "peak_m3s": 29.1,
+   "peak_day": "2011-10-25",
+   "ratio_to_two_year": 0.26,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "entella-2014",
+   "river": "Entella",
+   "place": "Chiavari",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 41.7,
+   "peak_m3s": 47.5,
+   "peak_day": "2014-11-11",
+   "ratio_to_two_year": 1.14,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "bisagno-2011",
+   "river": "Bisagno",
+   "place": "Genova",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 13.4,
+   "peak_m3s": 10.3,
+   "peak_day": "2011-11-05",
+   "ratio_to_two_year": 0.77,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "bisagno-2014",
+   "river": "Bisagno",
+   "place": "Genova",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 13.4,
+   "peak_m3s": 8.1,
+   "peak_day": "2014-10-10",
+   "ratio_to_two_year": 0.61,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "baganza-2014",
+   "river": "Baganza",
+   "place": "Parma",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 69.9,
+   "peak_m3s": 24.5,
+   "peak_day": "2014-10-14",
+   "ratio_to_two_year": 0.35,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "bisenzio-2023",
+   "river": "Bisenzio",
+   "place": "Campi Bisenzio",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 32.4,
+   "peak_m3s": 34.4,
+   "peak_day": "2023-11-02",
+   "ratio_to_two_year": 1.06,
+   "return_period_years": 2,
+   "seen": true
+  },
+  {
+   "id": "seveso-2014",
+   "river": "Seveso",
+   "place": "Milano Niguarda",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 75.9,
+   "peak_m3s": 42.5,
+   "peak_day": "2014-07-08",
+   "ratio_to_two_year": 0.56,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "cedrino-2013",
+   "river": "Cedrino",
+   "place": "Galtellì",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 91.3,
+   "peak_m3s": 70.6,
+   "peak_day": "2013-11-18",
+   "ratio_to_two_year": 0.77,
+   "return_period_years": null,
+   "seen": false
+  },
+  {
+   "id": "livorno-2017",
+   "river": "Rio Ardenza",
+   "place": "Livorno",
+   "kind": "flash",
+   "size": "small",
+   "two_year_flow_m3s": 4.5,
+   "peak_m3s": 3.7,
+   "peak_day": "2017-09-10",
+   "ratio_to_two_year": 0.81,
+   "return_period_years": null,
+   "seen": false
+  }
+ ]
+}
