@@ -15,8 +15,6 @@
   thresholds and how far to trust it, without storing anything.
 * ``glofas-ewds check text.md facts.json``: are all the numbers of a text in
   the facts? For a text written, or rewritten, by someone else.
-* ``glofas-ewds mcp``: the MCP server on standard input and output;
-  ``--http`` serves it on a port (:mod:`glofas_ewds.mcp_server`).
 
 ``--source open-meteo`` (the default) needs no key. ``--source ewds`` asks
 Copernicus itself: it needs the ``ewds`` extra, an EWDS key (``~/.cdsapirc``
@@ -122,11 +120,6 @@ def _parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check", help="are all the numbers of a text in the facts?")
     check.add_argument("text", type=Path)
     check.add_argument("facts", type=Path)
-
-    mcp = commands.add_parser("mcp", help="serve the MCP tools")
-    mcp.add_argument("--http", action="store_true", help="on a port instead of standard input")
-    mcp.add_argument("--host", default="127.0.0.1")
-    mcp.add_argument("--port", type=int, default=8773)
     return parser
 
 
@@ -272,15 +265,6 @@ def _check(args: argparse.Namespace) -> int:
     return 0
 
 
-def _mcp(args: argparse.Namespace) -> int:
-    try:
-        from glofas_ewds.mcp_server import run
-    except ImportError as exc:
-        raise GlofasEwdsError(f"{exc}: pip install 'glofas-ewds[mcp]'") from exc
-    run(http=args.http, host=args.host, port=args.port)
-    return 0
-
-
 _COMMANDS = {
     "thresholds": _thresholds,
     "init": _init,
@@ -289,7 +273,6 @@ _COMMANDS = {
     "facts": _facts,
     "find": _find,
     "check": _check,
-    "mcp": _mcp,
 }
 
 

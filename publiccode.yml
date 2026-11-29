@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: glofas-ewds
 url: "https://github.com/agent-engineering-studio/glofas-ewds.git"
 landingURL: "https://agentengineering.it/glofas-ewds/"
-releaseDate: "2026-11-28"
-softwareVersion: "0.4.0"
+releaseDate: "2026-11-29"
+softwareVersion: "0.5.0"
 platforms: [web, linux, mac, windows]
 categories: [geographic-information-systems, data-visualization, data-analytics]
 usedBy: []
@@ -39,7 +39,7 @@ description:
       - Livello di fiducia per fiume, con un banco di prova di 41 alluvioni note
       - Pagina web per il sito del Comune, con Bootstrap Italia, su dati già scaricati
       - Età e fonte di ogni dato, in evidenza
-      - Libreria Python, riga di comando e server MCP per gli assistenti
+      - Libreria Python e riga di comando, con i fatti e le regole per gli assistenti
     screenshots:
       - docs/images/demo-comune.png
   en:
@@ -65,7 +65,7 @@ description:
       - A trust level per river, with a benchmark of 41 known floods
       - A web page for a municipality's site, with Bootstrap Italia, on data already downloaded
       - The age and the source of every figure, shown first
-      - Python library, command line and MCP server for assistants
+      - Python library and command line, with facts and rules for assistants
     screenshots:
       - docs/images/demo-comune.png
 organisation:

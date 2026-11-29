@@ -1,6 +1,6 @@
-# glofas-ewds with every extra: the library, the command line, the MCP server,
-# the API the demo asks (demo/api.py) and Jupyter for the notebooks. The page
-# of the demo is another image, built from demo/web.
+# glofas-ewds with every extra: the library, the command line, the API the
+# demo asks (demo/api.py) and Jupyter for the notebooks. The page of the demo
+# is another image, built from demo/web.
 #
 #   docker compose up            the demo, on http://localhost:3008
 #   docker build -t glofas-ewds:local .
@@ -29,7 +29,7 @@ COPY src src
 RUN uv sync --locked --no-dev --all-extras --group demo --group examples --no-editable
 
 # Fail the build, not the first run, if a system library is missing.
-RUN python -c "import netCDF4, cdsapi, mcp, starlette, uvicorn, glofas_ewds"
+RUN python -c "import netCDF4, cdsapi, starlette, uvicorn, glofas_ewds"
 
 COPY demo/api.py demo/api.py
 COPY demo/places demo/places

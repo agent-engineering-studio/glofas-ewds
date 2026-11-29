@@ -24,7 +24,6 @@ nav = [
     { "Behind a forecast" = "api/credibility.md" },
     { "Facts" = "api/facts.md" },
     { "Checking a text" = "api/text.md" },
-    { "MCP server" = "api/mcp.md" },
     { "Command line" = "api/cli.md" },
     { "Store" = "api/store.md" },
     { "Filling the store" = "api/local.md" },

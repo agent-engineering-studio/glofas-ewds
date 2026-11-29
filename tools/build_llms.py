@@ -37,12 +37,12 @@ SUMMARY = (
     "a place, compares a discharge with the river's own history and with the official 2-, 5- "
     "and 20-year thresholds, says how far the model can be trusted on a river of that size, "
     "counts the ensemble members and the runs behind a forecast peak, and serves all of it as "
-    "facts to a command line, an MCP server and a page for a municipality."
+    "facts to a command line, an assistant and a page for a municipality."
 )
 
 NOTES = """\
 - Install: `pip install glofas-ewds` (extras: `ewds` to download from Copernicus, `netcdf` to
-  read the files and the official thresholds, `mcp` for the MCP server). Python 3.12+.
+  read the files and the official thresholds). Python 3.12+.
   `import glofas_ewds` needs only numpy.
 - Two sources of the same GloFAS 4 numbers: the EWDS (an account, a queue of minutes, the
   source of record, reanalysis from 1979) and the public Open-Meteo flood API (no key, point by
@@ -62,8 +62,9 @@ NOTES = """\
 DESCRIPTIONS = {
     "index.md": "the guide: what GloFAS is, what it sees and what it does not, a quick start "
     "with no account, running it locally with Docker, the page for a municipality, the EWDS, "
-    "trust, facts and the MCP server, recipes, the traps, API at a glance",
-    "examples.md": "four notebooks on real data, the demo page (Docker or uv) and the MCP server",
+    "trust, facts for assistants, recipes, the traps, API at a glance",
+    "examples.md": "four notebooks on real data, "
+    "the demo page (Docker or uv) and facts for assistants",
     "benchmark.md": "41 known Italian floods and whether the model holds each, and the "
     "faithfulness set that measures what check_text lets through",
     "limen.md": "for the Limen application: what it can delete, what it still computes on "

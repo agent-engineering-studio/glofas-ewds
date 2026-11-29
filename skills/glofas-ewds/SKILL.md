@@ -20,7 +20,6 @@ everything as plain text: https://agentengineering.it/glofas-ewds/llms-full.txt
 pip install glofas-ewds                    # pure functions; needs only numpy
 pip install "glofas-ewds[netcdf]"          # + read EWDS files and the official thresholds
 pip install "glofas-ewds[ewds,netcdf]"     # + download from the EWDS (cdsapi, an account)
-pip install "glofas-ewds[mcp]"             # + the MCP server:  glofas-ewds mcp
 ```
 
 Python 3.12 or newer. Open-Meteo and the ECMWF threshold files need no key.
@@ -37,8 +36,8 @@ The EWDS needs a free account, its key in `CDSAPI_URL` / `CDSAPI_KEY` or
 - The **official thresholds** (2-, 5-, 20-year flow of each cell) are three
   public NetCDF files of ECMWF, about 173 MB each: not on the EWDS.
 - A **store** is a folder of places (`glofas-ewds init`), each with its river
-  cell, thresholds, history and last forecast runs. `Facts`, the MCP server
-  and the demo read the store and never the network.
+  cell, thresholds, history and last forecast runs. `Facts` and the demo
+  read the store and never the network.
 
 ## What to tell people before any number
 
@@ -67,7 +66,14 @@ facts = Facts(Store(folder))
 facts.discharge("faenza")  # last day, share of days below, ratio to its own q90, return period
 facts.forecast("faenza")  # peak, day, return period, ensemble, persistence, source, age_days
 check_text("The peak is 180 m³/s.", facts.summary("faenza"))  # ['180']: not in the facts
+facts.check_text("faenza", "The peak is 180 m³/s.")  # the same, with "faithful": False
 ```
+
+**Building an assistant on it.** The package serves no protocol. Expose each
+method of `Facts` (`places`, `river`, `discharge`, `forecast`, `summary`,
+`check_text`) as one tool, and give the model `ANSWER_RULES` (from
+`glofas_ewds`) as its instructions: the rules for wording an answer from
+these facts.
 
 The same from the shell:
 

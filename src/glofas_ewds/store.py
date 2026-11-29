@@ -1,4 +1,4 @@
-"""Places and their rivers, kept on disk: what the facts, the MCP server and the UI read.
+"""Places and their rivers, kept on disk: what the facts and the UI read.
 
 Pure Python and JSON: no network, no NetCDF.
 

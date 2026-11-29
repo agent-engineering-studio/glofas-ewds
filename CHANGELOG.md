@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+> The library handles data only: it no longer serves a protocol. An
+> assistant, or a tool server, built on it calls the functions below, one
+> tool per method of `Facts`.
+
+### Removed
+
+- The MCP server (`glofas_ewds.mcp_server`, `glofas-ewds mcp`, the `mcp`
+  extra, the `mcp` service of `compose.yaml`). Breaking: the extra and the
+  subcommand are gone.
+
+### Added
+
+- `Facts.check_text(place_id, text)`: the numbers of a text that are in none
+  of the facts of a place, as `{"place", "not_in_the_facts", "faithful"}`
+  (what the `check_text` tool of the server did).
+- `ANSWER_RULES` (`facts`, exported from the package): the rules for whoever
+  words an answer from `Facts`, meant as the instructions of an assistant or
+  a tool server built on this package (the instructions of the server).
+
 ## [0.4.0] - 2026-11-28
 
 > The library brought to the standard of its sisters: a command line, Docker,

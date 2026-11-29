@@ -47,4 +47,4 @@ docker: ## The same with Docker alone: build the images, run the demo
 	docker compose up --build
 
 down: ## Stop the demo and remove its containers (the data downloaded stay)
-	docker compose --profile tools --profile mcp --profile notebooks down --remove-orphans
+	docker compose --profile tools --profile notebooks down --remove-orphans

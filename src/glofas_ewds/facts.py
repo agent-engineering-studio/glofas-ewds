@@ -7,8 +7,9 @@ whether it has one or not. :class:`Facts` gives it the number. Every answer is
 a plain dictionary, ready for JSON, that says which river cell it was read
 from, where the data came from, when it was fetched and how many days old it
 is, and how far GloFAS can be trusted on a river of that size. The model words
-the answer; it does not compute it. This is what the MCP server
-(:mod:`glofas_ewds.mcp_server`) and the demo serve::
+the answer; it does not compute it. This is what the command line and the
+demo serve, and what an assistant or a tool server built on this package
+should call::
 
     facts = Facts(Store("data/glofas-ewds"))
     facts.forecast("faenza")
@@ -18,6 +19,10 @@ the answer; it does not compute it. This is what the MCP server
 * :meth:`Facts.discharge`: the last day of discharge against the place's own history.
 * :meth:`Facts.forecast`: the forecast peak, its return period, and what stands behind it.
 * :meth:`Facts.summary`: all three, for one place.
+* :meth:`Facts.check_text`: the numbers of a text that are in none of the facts of a place.
+
+:data:`ANSWER_RULES` is the same rules written for whoever words an answer
+from these facts: give it to the model as its instructions.
 
 The rules every answer follows:
 
@@ -38,6 +43,7 @@ from glofas_ewds.credibility import credibility
 from glofas_ewds.reference import MIN_REFERENCE_DAYS, discharge_ratio, percentile
 from glofas_ewds.return_period import RETURN_PERIODS, flood_label
 from glofas_ewds.store import Place, Run, Store
+from glofas_ewds.text import check_text
 from glofas_ewds.trust import KNOWN_FLOODS, MEASURED_ON, REASONS, trust
 
 NOT_AN_ALERT: Final = (
@@ -46,6 +52,50 @@ NOT_AN_ALERT: Final = (
 NOT_KNOWN: Final = "not known (no data here): not the same as low"
 A_FORECAST: Final = "a forecast, not a measurement: it can change with the next run"
 DAILY_MEAN: Final = "the mean of a day on a 5 km cell: a peak of a few hours is not in it"
+
+ANSWER_RULES: Final[str] = """\
+River discharge from GloFAS 4, the global flood model of Copernicus, for the
+places someone stored on this machine. The data are read from disk, not from
+the network: they are as old as their last download.
+
+Rules for whoever answers with these facts (Facts.places, Facts.river,
+Facts.discharge, Facts.forecast, Facts.summary, Facts.check_text):
+
+- Every number you give must come from a result of these functions. Do not
+  estimate, add up, convert or extrapolate numbers yourself. A share is
+  written as in the result (0.61), not turned into a percentage.
+- Say how old the data are: each result has "age_days", "fetched" and
+  "source". If the forecast run is more than a day old, say so first.
+- null means not known. It is never "low" and never "no flood".
+- The discharge is the mean of a day on a cell of about 5 km, from a model:
+  it is not a gauge reading, and a flood of a few hours is not in it.
+- "trust" says how far GloFAS can be trusted on a river of that size, with
+  the known floods it saw ("track_record"). Those counts are of the
+  reanalysis, not of the forecasts issued at the time: quote them as such.
+  If the level is "poor" or "none", say it before any number.
+- "forecast" is a forecast: present it as one, with its run. "ensemble" is
+  how many of the members reach the 2-year flow; "persistence" is how many
+  runs in a row forecast it, or null when no earlier run is stored. They
+  are facts about the forecast, not a probability of flooding.
+- "return_period_years" is the longest official GloFAS threshold the value
+  reaches (2, 5 or 20 years), in the model's own world. When it is null,
+  read "below_two_year_flow": true is below the 2-year flow, null is not
+  known.
+- Before answering, pass your text to Facts.check_text: every number it
+  lists in "not_in_the_facts" is one you must remove or correct.
+- Nothing here is an alert. The official alert is the bulletin of the civil
+  protection. For danger to people, point to it and to 112.
+
+Data: GloFAS, Copernicus Emergency Management Service (CEMS), served by the
+Early Warning Data Store or by Open-Meteo: each result names which.
+"""
+"""The rules for whoever words an answer from :class:`Facts`.
+
+Meant for whoever builds an assistant, or a tool server, on the functions of
+this package: pass it to the model as its instructions (the system prompt, or
+the instructions of the server), and expose each method of :class:`Facts` as
+a tool of the same name.
+"""
 
 
 def _q(value: float | None, digits: int = 1) -> float | None:
@@ -279,6 +329,21 @@ class Facts:
             "forecast": self._forecast(place),
         }
 
+    def check_text(self, place_id: str, text: str) -> dict[str, Any]:
+        """Check a text written about a place against all the facts of that place.
+
+        The numbers of ``text`` that are in none of the facts of
+        :meth:`summary` (see :func:`glofas_ewds.text.check_text` for how a
+        number is matched). ``faithful`` is true when every number is a fact::
+
+            {"place": "faenza", "not_in_the_facts": ["170"], "faithful": False}
+
+        Raises :class:`~glofas_ewds.errors.GlofasEwdsError` when the store has
+        no such place.
+        """
+        unknown = check_text(text, self.summary(place_id))
+        return {"place": place_id, "not_in_the_facts": unknown, "faithful": not unknown}
+
 
 def _days(run: Run) -> list[dict[str, Any]]:
     """Each lead time of a run: its day, the control run, and the spread of the members."""
@@ -300,4 +365,4 @@ def _days(run: Run) -> list[dict[str, Any]]:
     return out
 
 
-__all__ = ["A_FORECAST", "DAILY_MEAN", "NOT_AN_ALERT", "NOT_KNOWN", "Facts"]
+__all__ = ["ANSWER_RULES", "A_FORECAST", "DAILY_MEAN", "NOT_AN_ALERT", "NOT_KNOWN", "Facts"]

@@ -21,7 +21,7 @@ from glofas_ewds.download import (
 )
 from glofas_ewds.ensemble import exceedance_by_lead, exceedance_probability, peak_day
 from glofas_ewds.errors import GlofasEwdsError
-from glofas_ewds.facts import Facts
+from glofas_ewds.facts import ANSWER_RULES, Facts
 from glofas_ewds.fwi import FIRE_DATASET, FIRE_VARIABLES, fire_request, fire_values
 from glofas_ewds.glofas import (
     discharge_by_day,
@@ -77,9 +77,10 @@ from glofas_ewds.thresholds import (
 )
 from glofas_ewds.trust import KNOWN_FLOODS, Trust, trust
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
+    "ANSWER_RULES",
     "CONTROL",
     "ENSEMBLE",
     "EWDS_URL",
