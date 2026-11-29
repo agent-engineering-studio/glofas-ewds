@@ -4,7 +4,6 @@
 #   docker compose run --rm update                 the newest forecast, for every place
 #   docker compose run --rm cli --help             the command line
 #   docker compose run --rm python                 Python, with glofas_ewds to import
-#   docker compose --profile mcp up mcp            the MCP server, on http://localhost:8773/mcp
 #   docker compose --profile notebooks up notebooks   Jupyter, on http://localhost:8886
 #
 # `up` first runs `init` once: it puts the six places of the demo in the store
@@ -12,7 +11,6 @@
 # seconds). The page then reads the store, never the network.
 #
 #   GLOFAS_EWDS_PORT            the port of the demo (default 3008)
-#   GLOFAS_EWDS_MCP_PORT        the port of the MCP server (default 8773)
 #   GLOFAS_EWDS_NOTEBOOKS_PORT  the port of Jupyter (default 8886)
 #   GLOFAS_EWDS_PLACE           the id of the place the page opens on (default faenza)
 #   DATA_ROOT                   the data folder shared with Limen and the other libraries:
@@ -58,18 +56,6 @@ services:
       - api
     ports:
       - "${GLOFAS_EWDS_PORT:-3008}:3008"
-    restart: unless-stopped
-
-  # The MCP server over HTTP, for an assistant on this machine.
-  mcp:
-    <<: *glofas
-    container_name: glofas-ewds-mcp
-    profiles: [mcp]
-    command: ["glofas-ewds", "mcp", "--http", "--host", "0.0.0.0", "--port", "8773"]
-    ports:
-      - "127.0.0.1:${GLOFAS_EWDS_MCP_PORT:-8773}:8773"
-    healthcheck:
-      disable: true
     restart: unless-stopped
 
   # Jupyter with the notebooks of notebooks/.

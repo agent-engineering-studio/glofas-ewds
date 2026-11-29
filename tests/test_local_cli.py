@@ -464,13 +464,3 @@ def test_no_ensemble_is_a_warning_not_a_failure(
     captured = capsys.readouterr()
     assert "warning: no ensemble for 2026-11-28: not published yet" in captured.err
     assert len(Store(data).load("faenza").runs[-1].members) == 1
-
-
-def test_mcp_command(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    calls: list[dict[str, Any]] = []
-    monkeypatch.setattr("glofas_ewds.mcp_server.run", lambda **kw: calls.append(kw))
-    assert run("mcp", "--http", "--host", "0.0.0.0", "--port", "9000") == 0
-    assert calls == [{"http": True, "host": "0.0.0.0", "port": 9000}]
-    monkeypatch.setitem(__import__("sys").modules, "glofas_ewds.mcp_server", None)
-    assert run("mcp") == 1
-    assert "pip install 'glofas-ewds[mcp]'" in capsys.readouterr().err

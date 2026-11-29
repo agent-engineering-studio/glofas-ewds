@@ -69,9 +69,9 @@ readers that get those right.
 | 🏞️ | **The river of a place**: `nearest_river` finds the cell that holds the river near a town, on the official 2-year flow of every cell |
 | ⚖️ | **How far to trust it**: `trust` gives a level per node, with the record of 41 known floods behind it |
 | 🗳️ | **What stands behind a forecast**: `credibility` counts the members and the runs that agree, as facts, with no verdict |
-| 🤖 | **Facts for assistants**: `Facts`, an MCP server and `check_text`: the numbers come from the data, a model may explain them, never invent them |
+| 🤖 | **Facts for assistants**: `Facts`, `ANSWER_RULES` and `check_text`: the numbers come from the data, a model may explain them, never invent them |
 | 🏛️ | **A page for a municipality**: the river, its history, the forecast and its return period, from data already on disk |
-| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy; `cdsapi`, `netCDF4` and `mcp` are extras |
+| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy; `cdsapi` and `netCDF4` are extras |
 
 ## What it sees, and what it does not
 
@@ -149,7 +149,6 @@ $ glofas-ewds init --place "Faenza,11.88,44.29" --place "Senigallia,13.215,43.71
 | `glofas-ewds facts faenza` | the facts of a place as JSON (`--about river`, `discharge`, `forecast`) |
 | `glofas-ewds find 11.88 44.29` | the river cell nearest a point and how far to trust it, storing nothing |
 | `glofas-ewds check text.md facts.json` | are all the numbers of a text in the facts? |
-| `glofas-ewds mcp` | the MCP server (`--http` for a port) |
 | `glofas-ewds thresholds` | download the official threshold files only |
 
 `--source ewds` on `init` and `update` asks Copernicus itself instead of
@@ -172,14 +171,13 @@ from Open-Meteo, in a few seconds and with no key.
 | | Command | Where |
 |---|---|---|
 | The demo | `docker compose up` | <http://localhost:3008> |
-| The MCP server | `docker compose --profile mcp up mcp` | <http://localhost:8773/mcp> |
 | Jupyter with the notebooks | `docker compose --profile notebooks up notebooks` | <http://localhost:8886> |
 | The newest forecast | `docker compose run --rm update` | |
 | The command line | `docker compose run --rm cli --help` | |
 | Python | `docker compose run --rm python` | |
 
 The containers have fixed names (`glofas-ewds-api`, `glofas-ewds-web`,
-`glofas-ewds-mcp`, `glofas-ewds-notebooks`), and the ports are chosen not to
+`glofas-ewds-notebooks`), and the ports are chosen not to
 clash with the sister libraries; change them in `.env` (see `.env.example`).
 The data live in `./data/glofas-ewds`, or in `$DATA_ROOT/glofas-ewds` when you
 share a data root with other tools.
@@ -350,12 +348,20 @@ may explain them, never invent them.**
 - **`Facts`** answers with plain dictionaries: every number with the river
   cell it was read from, its source, when it was fetched and how many days old
   it is. `None` means not known, never "low".
-- **The MCP server** serves them as tools (`places`, `river`, `discharge`,
-  `forecast`, `summary`, `check_text`), from the store, with no network:
+- **For an assistant or a tool server built on this package**: each method
+  of `Facts` (`places`, `river`, `discharge`, `forecast`, `summary`,
+  `check_text`) is one tool, read from the store with no network, and
+  `ANSWER_RULES` is the text to give the model as its instructions. The
+  package serves no protocol itself:
 
-  ```bash
-  pip install "glofas-ewds[mcp]"
-  claude mcp add glofas-ewds -- glofas-ewds mcp
+  ```python
+  from glofas_ewds import ANSWER_RULES, Facts, Store
+  from glofas_ewds.local import data_folder
+
+  facts = Facts(Store(data_folder()))
+  facts.forecast("faenza")
+  facts.check_text("faenza", "A peak of 170 m³/s.")
+  # {'place': 'faenza', 'not_in_the_facts': ['170'], 'faithful': False}
   ```
 
 - **`check_text(text, facts)`** returns the numbers of a text that are in none

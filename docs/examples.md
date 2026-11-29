@@ -34,14 +34,21 @@ It opens on `GLOFAS_EWDS_PLACE` (default `faenza`), or on `?place=` in the
 address; `?lang=en` is English. Its API is `demo/api.py`: three URLs over
 [`Facts`](api/facts.md), reading the store and never the network.
 
-## The MCP server
+## Facts for an assistant
 
 ```bash
-pip install "glofas-ewds[mcp]"
-glofas-ewds init --place "Faenza,11.88,44.29"
-claude mcp add glofas-ewds -- glofas-ewds mcp
+glofas-ewds init --place "Faenza,11.88,44.29"   # once
 ```
 
-Then ask: *"Is the Lamone high at Faenza? How far can I trust the answer?"*
-The assistant gets the facts with their source and their age, and the rules to
-word them: see [the MCP server](api/mcp.md).
+```python
+from glofas_ewds import ANSWER_RULES, Facts, Store
+from glofas_ewds.local import data_folder
+
+facts = Facts(Store(data_folder()))
+facts.summary("faenza")  # the facts, with their source and their age
+facts.check_text("faenza", "The peak is 180 m³/s.")  # the numbers not in the facts
+```
+
+The package serves no protocol: an assistant, or a tool server, built on it
+exposes each method of `Facts` as a tool and gives the model `ANSWER_RULES` as
+its instructions. See [Facts](api/facts.md).

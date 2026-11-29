@@ -4,7 +4,7 @@
     uv run python -m benchmarks.faithful score --check    # the hand answers score as written
     uv run python -m benchmarks.faithful record           # rebuild faithful.json from the sources
 
-The tools of the MCP server answer with facts (:class:`glofas_ewds.facts.Facts`);
+An assistant answers with facts (:class:`glofas_ewds.facts.Facts`);
 a model turns them into words. :func:`glofas_ewds.text.check_text` refuses a
 number that is in none of the facts. This set measures what it lets through.
 

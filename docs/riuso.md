@@ -78,9 +78,9 @@ docker compose run --rm update
 ## Dati personali e intelligenza artificiale
 
 La pagina non raccoglie dati personali, non ha login e non usa cookie. Non
-chiama nessun modello di intelligenza artificiale. La libreria offre agli
-assistenti un server MCP che risponde solo con numeri calcolati dai dati, e un
-controllo (`check_text`) che rifiuta un testo con numeri che nei dati non ci
+chiama nessun modello di intelligenza artificiale. La libreria offre a chi
+costruisce un assistente i fatti (`Facts`), con le regole per citarli
+(`ANSWER_RULES`), solo con numeri calcolati dai dati, e un controllo (`check_text`) che rifiuta un testo con numeri che nei dati non ci
 sono.
 
 ## Catalogo del riuso
