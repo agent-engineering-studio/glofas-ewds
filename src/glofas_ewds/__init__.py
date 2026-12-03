@@ -83,7 +83,7 @@ from glofas_ewds.thresholds import (
 )
 from glofas_ewds.trust import KNOWN_FLOODS, Trust, trust
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "ANSWER_RULES",
