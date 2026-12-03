@@ -36,6 +36,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The skill of the forecast, by lead time** ([#14]): `glofas_ewds.skill`
+  scores exceedance probabilities against what happened: `pairs(members, run,
+  history, threshold)` gives `(lead, probability, happened)` for one forecast,
+  `score` and `by_lead` give hit rate, false alarm ratio, Brier score, Brier
+  skill score and the reliability diagram (`Skill`, `Band`). A measure with
+  nothing to measure is `None`.
+- The GloFAS 4 reforecasts from the EWDS: `reforecast_request`,
+  `download_reforecast` (a month of runs, control or 10 perturbed members),
+  `reforecast_members` (a file of several runs, `{node: {run: (member,
+  lead)}}`), `REFORECAST_DATASET`, `REFORECAST_YEARS` (2003-2023, from the EWDS
+  constraints on 3 December 2026). A live contract test checks the request
+  and the file.
+- `benchmarks/skill.py` and the `skill` workflow (on demand): every
+  reforecast of 2003-2023 on the 32 river cells of the known floods, scored
+  against the reanalysis at the 2-year flow, by lead time 1-7 days and river
+  size, plus the best probability on the days of each known flood. The table
+  is `benchmarks/skill.json`, written by the workflow's pull request: **not
+  measured yet**.
 - `Trust.common()`: the trust of a node as a `limen_common.Reliability`. Not
   measured where GloFAS models no river; otherwise the score where the shared
   scale starts the same word (0.7, 0.4, 0.0), so the level is unchanged, with
@@ -45,6 +63,7 @@ All notable changes to this project are documented here. The format follows
 
 - `distance_km` (use `limen_common.haversine_m`, in metres). It goes in 0.7.
 
+[#14]: https://github.com/agent-engineering-studio/glofas-ewds/issues/14
 [#15]: https://github.com/agent-engineering-studio/glofas-ewds/issues/15
 
 ## [0.5.0] - 2026-11-29

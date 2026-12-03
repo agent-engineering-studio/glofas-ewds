@@ -26,6 +26,9 @@ from typing import Any, Final
 HISTORICAL_DATASET: Final = "cems-glofas-historical"
 #: The daily forecast (00 UTC run).
 FORECAST_DATASET: Final = "cems-glofas-forecast"
+#: The past forecasts: the model run again on the weather forecast of the
+#: time, twice a week, 11 members (the control and 10 perturbed).
+REFORECAST_DATASET: Final = "cems-glofas-reforecast"
 #: The model version Open-Meteo uses for its forecast.
 GLOFAS_VERSION: Final = "version_4_0"
 #: How many days back the EWDS history reaches (intermediate included).
@@ -36,6 +39,12 @@ FORECAST_DAYS: Final = 7
 #: The ``product_type`` of the single control run, and of the perturbed members.
 CONTROL: Final = "control_forecast"
 ENSEMBLE: Final = "ensemble_perturbed_forecasts"
+#: The same two for the reforecasts (singular "reforecast": the EWDS names it so).
+REFORECAST_CONTROL: Final = "control_reforecast"
+REFORECAST_ENSEMBLE: Final = "ensemble_perturbed_reforecast"
+#: The years of the GloFAS 4 reforecasts, both included (the EWDS constraints
+#: of ``cems-glofas-reforecast``, read on 3 December 2026).
+REFORECAST_YEARS: Final = (2003, 2023)
 
 #: North, west, south, east in degrees, the order the EWDS wants.
 Area = tuple[float, float, float, float]
@@ -115,6 +124,42 @@ def forecast_request(
     }
 
 
+def reforecast_request(
+    year: int,
+    month: int,
+    days: list[str],
+    *,
+    lead_days: int = FORECAST_DAYS,
+    area: Area = ITALY,
+    product: str = REFORECAST_ENSEMBLE,
+    version: str = GLOFAS_VERSION,
+) -> dict[str, Any]:
+    """The reforecasts of ``days`` of one month of ``year``, one step per 24 hours.
+
+    A reforecast is keyed by the day it starts on (``hyear``, ``hmonth``,
+    ``hday``): the twice-weekly days of the model's reference calendar, not
+    every day, so ask for the days the EWDS offers for that month (its
+    constraints) or a request fails. ``product`` is :data:`REFORECAST_CONTROL`
+    or :data:`REFORECAST_ENSEMBLE`; together they are the 11 members.
+    """
+    first, last = REFORECAST_YEARS
+    if not first <= year <= last:
+        raise ValueError(f"GloFAS 4 reforecasts are from {first} to {last}, not {year}")
+    return {
+        "system_version": [version],
+        "hydrological_model": ["lisflood"],
+        "product_type": [product],
+        "variable": ["river_discharge_in_the_last_24_hours"],
+        "hyear": [str(year)],
+        "hmonth": [f"{month:02d}"],
+        "hday": days,
+        "leadtime_hour": [str(24 * d) for d in range(1, lead_days + 1)],
+        "area": list(area),
+        "data_format": "netcdf",
+        "download_format": "unarchived",
+    }
+
+
 def candidate_runs(today: date, *, latest_saved: date | None = None) -> list[date]:
     """The forecast runs worth trying, newest first.
 
@@ -138,9 +183,14 @@ __all__ = [
     "HISTORICAL_VARIABLE",
     "HISTORY_LATENCY_DAYS",
     "ITALY",
+    "REFORECAST_CONTROL",
+    "REFORECAST_DATASET",
+    "REFORECAST_ENSEMBLE",
+    "REFORECAST_YEARS",
     "Area",
     "candidate_runs",
     "forecast_request",
     "historical_request",
     "months",
+    "reforecast_request",
 ]

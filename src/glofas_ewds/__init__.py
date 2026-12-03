@@ -18,6 +18,7 @@ from glofas_ewds.download import (
     download_fire,
     download_forecast,
     download_history,
+    download_reforecast,
 )
 from glofas_ewds.ensemble import exceedance_by_lead, exceedance_probability, peak_day
 from glofas_ewds.errors import GlofasEwdsError
@@ -29,6 +30,7 @@ from glofas_ewds.glofas import (
     ensemble_members,
     forecast_peak_days,
     forecast_peaks,
+    reforecast_members,
 )
 from glofas_ewds.reference import (
     MIN_REFERENCE_DAYS,
@@ -47,11 +49,14 @@ from glofas_ewds.request import (
     HISTORICAL_DATASET,
     HISTORY_LATENCY_DAYS,
     ITALY,
+    REFORECAST_DATASET,
+    REFORECAST_YEARS,
     Area,
     candidate_runs,
     forecast_request,
     historical_request,
     months,
+    reforecast_request,
 )
 from glofas_ewds.return_period import (
     MIN_YEARS,
@@ -65,6 +70,7 @@ from glofas_ewds.return_period import (
     return_levels,
 )
 from glofas_ewds.rivers import RIVER_RADIUS_KM, River, nearest_river
+from glofas_ewds.skill import Skill
 from glofas_ewds.store import Place, Run, Store
 from glofas_ewds.text import check_text
 from glofas_ewds.thresholds import (
@@ -97,6 +103,8 @@ __all__ = [
     "MIN_YEARS",
     "PEAK_TOLERANCE",
     "PEAK_WINDOW_DAYS",
+    "REFORECAST_DATASET",
+    "REFORECAST_YEARS",
     "RETURN_PERIODS",
     "RIVER_RADIUS_KM",
     "THRESHOLD_URL",
@@ -111,6 +119,7 @@ __all__ = [
     "Retriever",
     "River",
     "Run",
+    "Skill",
     "Store",
     "Trust",
     "__version__",
@@ -129,6 +138,7 @@ __all__ = [
     "download_fire",
     "download_forecast",
     "download_history",
+    "download_reforecast",
     "ensemble_members",
     "exceedance_by_lead",
     "exceedance_probability",
@@ -151,6 +161,8 @@ __all__ = [
     "read_threshold",
     "reference_before",
     "references",
+    "reforecast_members",
+    "reforecast_request",
     "return_level",
     "return_levels",
     "threshold_file_name",

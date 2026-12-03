@@ -108,8 +108,12 @@ def _axis(dims: Sequence[str], names: tuple[str, ...]) -> int | None:
     return found[0] if found else None
 
 
-def _forecast_cube(ds: Any, path: Path) -> npt.NDArray[Any]:
-    """The forecast variable as a masked (member, lead, lat, lon) array."""
+def _named(ds: Any, path: Path) -> tuple[np.ma.MaskedArray[Any, Any], list[str], int | None]:
+    """The forecast variable, its dimension names and the axis of its runs.
+
+    Raises when the dimensions are not recognised, unless the file is one of
+    0.1's (four unnamed dimensions: then the dims are returned as found).
+    """
     var = _variable(ds, FORECAST_VARIABLE, path)
     dims = list(var.dimensions)
     data = np.ma.masked_invalid(var[:])
@@ -118,21 +122,77 @@ def _forecast_cube(ds: Any, path: Path) -> npt.NDArray[Any]:
         i is not None for i in named
     ):
         if len(dims) == 4 and named[0] is None:
-            # 0.1's reading, kept for files whose names we do not know:
-            # (lead time, run, lat, lon), one run per file.
-            return data[None, :, 0]
+            return data, dims, -1
         raise GlofasEwdsError(f"{path.name}: {FORECAST_VARIABLE} has dimensions {tuple(dims)}")
-    run = named[2]
+    return data, dims, named[2]
+
+
+def _arrange(data: Any, dims: list[str]) -> npt.NDArray[Any]:
+    """A run's data (no run axis) as (member, lead, lat, lon)."""
+    if _axis(dims, _MEMBER) is None:
+        data = data[None]
+        dims = ["number", *dims]
+    order = [_axis(dims, n) for n in (_MEMBER, _LEAD, _LAT, _LON)]
+    arranged: npt.NDArray[Any] = np.ma.transpose(data, [i for i in order if i is not None])
+    return arranged
+
+
+def _forecast_cube(ds: Any, path: Path) -> npt.NDArray[Any]:
+    """The forecast variable as a masked (member, lead, lat, lon) array."""
+    data, dims, run = _named(ds, path)
+    if run == -1:
+        # 0.1's reading, kept for files whose names we do not know:
+        # (lead time, run, lat, lon), one run per file.
+        return data[None, :, 0]
     if run is not None:
         if data.shape[run] != 1:
             raise GlofasEwdsError(f"{path.name}: {data.shape[run]} runs in one file")
         data = np.ma.take(data, 0, axis=run)
         del dims[run]
-    if _axis(dims, _MEMBER) is None:
-        data = data[None]
-        dims.insert(0, "number")
-    order = [_axis(dims, n) for n in (_MEMBER, _LEAD, _LAT, _LON)]
-    return np.ma.transpose(data, [i for i in order if i is not None])
+    return _arrange(data, dims)
+
+
+def _run_days(ds: Any, dims: list[str], run: int | None, path: Path) -> list[date]:
+    """The day each run starts, from the variable of the run axis (or a scalar one)."""
+    name = dims[run] if run is not None else next((n for n in _RUN if n in ds.variables), None)
+    if name is None or name not in ds.variables:
+        raise GlofasEwdsError(f"{path.name}: no variable says the day of each run")
+    times = ds.variables[name]
+    converted: Any = netcdf4().num2date(
+        np.atleast_1d(times[:]), times.units, only_use_cftime_datetimes=False
+    )
+    return [date(t.year, t.month, t.day) for t in np.atleast_1d(converted)]
+
+
+def reforecast_members(
+    path: Path, nodes: Sequence[Node]
+) -> dict[Node, dict[date, npt.NDArray[np.float64]]]:
+    """Each node's runs in a file of reforecasts: ``{node: {run: (member, lead)}}``.
+
+    A file of :func:`~glofas_ewds.download.download_reforecast` holds the
+    runs of a month; each is read like :func:`ensemble_members`, NaN where
+    masked, under the day it starts. A run all masked for a node is left out.
+    """
+    nc = netcdf4()
+    cells = [open_meteo_cell(lon, lat) for lon, lat in nodes]
+    out: dict[Node, dict[date, npt.NDArray[np.float64]]] = {}
+    with nc.Dataset(path) as ds:
+        lats = np.asarray(_variable(ds, "latitude", path)[:], dtype=float)
+        lons = np.asarray(_variable(ds, "longitude", path)[:], dtype=float)
+        iy, ix, inside = cell_indices(lats, lons, cells)
+        data, dims, run = _named(ds, path)
+        if run == -1:
+            raise GlofasEwdsError(f"{path.name}: {FORECAST_VARIABLE} has dimensions {tuple(dims)}")
+        days = _run_days(ds, dims, run, path)
+        rest = [d for k, d in enumerate(dims) if k != run]
+        for k, day in enumerate(days):
+            one = data if run is None else np.ma.take(data, k, axis=run)
+            per_node = _arrange(one, list(rest))[:, :, iy, ix]
+            for j, node in enumerate(nodes):
+                values = np.ma.filled(per_node[:, :, j].astype(float), np.nan)
+                if inside[j] and np.isfinite(values).any():
+                    out.setdefault(node, {})[day] = values
+    return out
 
 
 def _forecast_per_node(path: Path, nodes: Sequence[Node]) -> dict[Node, npt.NDArray[np.float64]]:
@@ -183,4 +243,5 @@ __all__ = [
     "ensemble_members",
     "forecast_peak_days",
     "forecast_peaks",
+    "reforecast_members",
 ]

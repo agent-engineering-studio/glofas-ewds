@@ -26,10 +26,14 @@ from glofas_ewds.request import (
     GLOFAS_VERSION,
     HISTORICAL_DATASET,
     ITALY,
+    REFORECAST_CONTROL,
+    REFORECAST_DATASET,
+    REFORECAST_ENSEMBLE,
     Area,
     forecast_request,
     historical_request,
     months,
+    reforecast_request,
 )
 
 
@@ -122,6 +126,35 @@ def download_ensemble(folder: Path, run: date, *, client: Retriever, area: Area 
     return _run(folder, run, client=client, area=area, product=ENSEMBLE)
 
 
+def download_reforecast(
+    folder: Path,
+    year: int,
+    month: int,
+    days: list[str],
+    *,
+    client: Retriever,
+    area: Area = ITALY,
+    ensemble: bool = True,
+) -> Path:
+    """The reforecasts of ``days`` of one month of ``year``, one NetCDF.
+
+    ``ensemble`` False: the control run alone; True: the 10 perturbed members
+    (read both for the 11). Read it with
+    :func:`~glofas_ewds.glofas.reforecast_members`.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    product = REFORECAST_ENSEMBLE if ensemble else REFORECAST_CONTROL
+    kind = "ensemble" if ensemble else "control"
+    target = (
+        folder / f"glofas_reforecast_{kind}_{year}{month:02d}_"
+        f"{days[0]}-{days[-1]}{_area_tag(area)}.nc"
+    )
+    if not target.exists():
+        request = reforecast_request(year, month, days, area=area, product=product)
+        _fetch(client, REFORECAST_DATASET, request, target)
+    return target
+
+
 def download_fire(
     folder: Path, start: date, end: date, *, client: Retriever, area: Area = ITALY
 ) -> list[Path]:
@@ -145,4 +178,5 @@ __all__ = [
     "download_fire",
     "download_forecast",
     "download_history",
+    "download_reforecast",
 ]

@@ -338,7 +338,10 @@ alarm back on three members out of 51 is the decision of whoever raises it.
 With no earlier run stored, `runs_in_a_row` is `None`: not known, which is not
 "the first run to say it". Nobody measured yet how often a peak with a given
 share of members is followed by a flood: that needs years of archived
-forecasts (`cems-glofas-reforecast`), and is the next step.
+forecasts (`cems-glofas-reforecast`). `glofas_ewds.skill` scores them (hit
+rate, false alarm ratio, Brier score, reliability, by lead time) and
+`benchmarks/skill.py` runs it on the rivers of the known floods; the table
+lands in `benchmarks/skill.json` when the `skill` workflow has run.
 
 ## For assistants: facts, not guesses
 
