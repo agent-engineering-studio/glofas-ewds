@@ -35,6 +35,7 @@ nav = [
     { "Fire danger (FWI)" = "api/fwi.md" },
     { "Reference and ratio" = "api/reference.md" },
     { "Ensemble" = "api/ensemble.md" },
+    { "Forecast skill" = "api/skill.md" },
     { "Return periods" = "api/return_period.md" },
     { "Official thresholds" = "api/thresholds.md" },
     { "Errors" = "api/errors.md" },

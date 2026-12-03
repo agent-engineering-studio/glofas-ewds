@@ -97,6 +97,8 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The benchmarks are a package at the root: tests import their logic.
+pythonpath = ["."]
 addopts = "--strict-markers"
 markers = [
     "live: contract tests against the live EWDS and Open-Meteo (GLOFAS_EWDS_LIVE=1, weekly in CI)",

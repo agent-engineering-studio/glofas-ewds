@@ -1,0 +1,91 @@
+# The skill of the GloFAS forecasts by lead time (benchmarks/skill.py), from
+# the reforecasts of 2003-2023 on the river cells of the known floods. On
+# demand only: about 500 EWDS requests, spread over one job per half year
+# (each a few hours of EWDS queue). The shards of each job are an artifact,
+# so a job that failed can be run again alone ("Re-run failed jobs"); the
+# last job scores them all and opens a pull request with skill.json.
+#
+# Repository secret: CDSAPI_KEY, an EWDS key with the licences of
+# cems-glofas-historical and cems-glofas-reforecast accepted.
+name: skill
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Years, as a JSON list (2003-2023)"
+        default: "[2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023]"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # The EWDS queues each user's requests: more jobs at once wait longer each.
+      max-parallel: 4
+      matrix:
+        year: ${{ fromJSON(inputs.years) }}
+        months: ["1-6", "7-12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra ewds
+      - name: Reforecasts and reanalysis of ${{ matrix.year }}, months ${{ matrix.months }}
+        env:
+          CDSAPI_URL: https://ewds.climate.copernicus.eu/api
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+        run: >
+          uv run python -m benchmarks.skill fetch --year ${{ matrix.year }}
+          --months ${{ matrix.months }} --data data
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skill-${{ matrix.year }}-${{ matrix.months }}
+          path: data/reforecast-skill/*.json
+
+  score:
+    needs: fetch
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: skill-*
+          path: data/reforecast-skill
+          merge-multiple: true
+      - name: Score
+        run: |
+          set -o pipefail
+          uv run python -m benchmarks.skill score --data data --write | tee table.md
+      - name: Open a pull request with the results
+        run: |
+          branch="skill/run-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add benchmarks/skill.json
+          git commit -m "bench: forecast skill by lead time from the reforecasts"
+          git push origin "$branch"
+          {
+            echo "The skill of the GloFAS forecasts by lead time, from run ${{ github.run_id }}."
+            echo "Jobs that failed left their months out: check the run before merging."
+            echo
+            cat table.md
+          } > body.md
+          gh pr create --title "bench: forecast skill by lead time" --body-file body.md \
+            --head "$branch"

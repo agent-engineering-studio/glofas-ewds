@@ -15,8 +15,9 @@ data and cost nothing:
 :func:`credibility` puts them in one record. It holds **facts, not a
 verdict**: no score, no level of alert. Whether three members out of 51 are
 enough to hold an alarm back is the decision of whoever raises the alarm, and
-nobody measured here how often a peak with a given share is followed by a
-flood: that needs years of archived forecasts (``cems-glofas-reforecast``).
+how often a peak with a given share is followed by a flood is measured on
+years of archived forecasts (``cems-glofas-reforecast``) by
+:mod:`glofas_ewds.skill`, not here.
 Read it next to :func:`~glofas_ewds.trust.trust`, which says what GloFAS saw
 of the known floods on rivers of that size.
 """

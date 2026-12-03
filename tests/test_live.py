@@ -10,7 +10,8 @@ message says which fact moved and what to change.
 
 They are skipped unless ``GLOFAS_EWDS_LIVE=1``; then they need ``CDSAPI_KEY``
 (an EWDS key, the licences of ``cems-glofas-historical``,
-``cems-glofas-forecast`` and ``cems-fire-historical-v1`` accepted) and fail,
+``cems-glofas-forecast``, ``cems-glofas-reforecast`` and
+``cems-fire-historical-v1`` accepted) and fail,
 not skip, without it:
 
     GLOFAS_EWDS_LIVE=1 CDSAPI_KEY=... uv run pytest -m live --no-cov -v
@@ -47,11 +48,13 @@ from glofas_ewds import (
     download_ensemble,
     download_fire,
     download_history,
+    download_reforecast,
     ensemble_members,
     exceedance_probability,
     fire_values,
     forecast_peaks,
     open_meteo_cell,
+    reforecast_members,
 )
 
 pytestmark = [
@@ -234,6 +237,40 @@ async def test_the_ensemble_has_fifty_members_a_reader_can_find(
         "name (glofas._MEMBER) or the EWDS changed the ensemble size"
     )
     assert exceedance_probability(cube, float(np.nanmedian(cube))) is not None
+
+
+def test_a_month_of_reforecasts_is_runs_of_eleven_members(client: Recorder, folder: Path) -> None:
+    # The Mondays and Thursdays the EWDS offered for November (3 December
+    # 2026): two runs of 2014, around the Lamone, the control and the 10
+    # perturbed members, as benchmarks/skill.py asks for them.
+    area = (44.5, 11.6, 44.0, 12.2)
+    node = (11.88, 44.29)
+    runs: dict[date, list[list[float]]] = {}
+    dims: list[tuple[str, ...]] = []
+    netcdf4 = pytest.importorskip("netCDF4")
+    for ensemble in (False, True):
+        path = download_reforecast(
+            folder / "reforecast",
+            2014,
+            11,
+            ["10", "13"],
+            client=client,
+            area=area,
+            ensemble=ensemble,
+        )
+        with netcdf4.Dataset(path) as ds:
+            dims.append(ds.variables["dis24"].dimensions)
+        for run, values in reforecast_members(path, [node]).get(node, {}).items():
+            runs.setdefault(run, []).extend(values.tolist())
+    assert sorted(runs) == [date(2014, 11, 10), date(2014, 11, 13)], (
+        f"runs {sorted(runs)} from dimensions {dims}: the run axis or its days moved "
+        "(glofas._RUN, glofas._run_days)"
+    )
+    shapes = {run: np.asarray(m).shape for run, m in runs.items()}
+    assert set(shapes.values()) == {(11, 7)}, (
+        f"members by run {shapes} from dimensions {dims}: the reforecast is no longer "
+        "the control and 10 perturbed members, 7 days"
+    )
 
 
 def test_the_fire_file_still_names_every_component(client: Recorder, folder: Path) -> None:

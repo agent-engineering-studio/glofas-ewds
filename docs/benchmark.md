@@ -20,8 +20,8 @@ find it, because it is not in the data.
   missing here is missing for good.
 - It is **not a test of the forecasts** issued in those days. That needs the
   archive of past forecasts (`cems-glofas-reforecast`, an EWDS account and
-  hours of queue) and was not done. A flood seen here may still have been
-  forecast late, or not at all.
+  hours of queue): that is the second benchmark, below. A flood seen here may
+  still have been forecast late, or not at all.
 - The floods are 41, all Italian, since 1997 (Open-Meteo's reanalysis starts
   there), and only three are in the south. Read the counts, not percentages.
 - "Long" and "flash" are our labels, from the chronicle of each event: days of
@@ -121,3 +121,36 @@ model, and a second one to label what it wrote, is the next step.
 
 Discharge: GloFAS, Copernicus Emergency Management Service, served by
 Open-Meteo. Thresholds: GloFAS v4 flood thresholds, ECMWF.
+
+## The forecast, by lead time
+
+The floods above test the **reanalysis**. `benchmarks/skill.py` tests the
+**forecast**: on the 32 river cells of those floods, every GloFAS 4
+reforecast of 2003-2023 (twice a week, 11 members) gives, for each day ahead
+from 1 to 7, the share of members at or above the official 2-year flow of the
+cell. That probability is scored against the reanalysis of the same day
+(`glofas_ewds.skill`), by lead time and by the size of the river (the classes
+of `trust`):
+
+- **hit rate**: of the days the river reached its 2-year flow, the share
+  warned with a probability of at least 0.5;
+- **false alarm ratio**: of the days warned, the share it did not;
+- **Brier score** and **Brier skill score** against the base rate;
+- the **reliability diagram**: how often a forecast of 0.3 comes true.
+
+For the known floods of those years it also gives the highest probability any
+run reached on the days of the flood, at each lead time.
+
+"Happened" is the reanalysis: the model's own river, so this measures how well
+the forecast foresees the model. A flash flood the reanalysis misses is no
+event here (the table above is where those show).
+
+```sh
+uv run python -m benchmarks.skill fetch --year 2014   # an EWDS key; hours of queue
+uv run python -m benchmarks.skill score --write       # no network: skill.json
+```
+
+The whole period is about 500 EWDS requests: the `skill` workflow
+(`.github/workflows/skill.yml`, on demand) spreads them over one job per half
+year and opens a pull request with `benchmarks/skill.json`. **Not measured
+yet**: the table appears here when that run is merged.

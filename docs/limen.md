@@ -60,5 +60,8 @@ callers of `soglie` have to be adapted.
 - **A calibration of the forecast.** How often a peak with a given share of
   members and a given persistence is followed by a flood. It needs the archive
   of past forecasts (`cems-glofas-reforecast`), an EWDS key and hours of
-  queue. It is the next step for this library.
+  queue. The measure is now in the library (`glofas_ewds.skill`: hit rate,
+  false alarms, Brier score and reliability by lead time) with its benchmark
+  (`benchmarks/skill.py`, run by the `skill` workflow); the table is published
+  in `benchmarks/skill.json` once that run is done.
 - **Dams.** The model's thresholds do not know a river is regulated.
