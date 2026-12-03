@@ -1,6 +1,6 @@
 [project]
 name = "glofas-ewds"
-version = "0.5.0"
+version = "0.6.0"
 description = "GloFAS river discharge and Copernicus fire danger from the EWDS, on the right grid cell: the river of a place, its history, the forecast and how far to trust it"
 readme = "README.md"
 requires-python = ">=3.12"

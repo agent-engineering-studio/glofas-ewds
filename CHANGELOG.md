@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+> The library joins the shared Limen building blocks (limen-common: one retry
+> policy, one data folder, one point, one reliability scale) and gains the
+> tools to measure what a forecast is worth by lead time, from the GloFAS
+> reforecasts. The table itself is not measured yet: it comes from the
+> `skill` workflow, which needs the EWDS key and hours of queue.
+
 ### Changed
 
 - The library now depends on [limen-common](https://github.com/agent-engineering-studio/limen-common)

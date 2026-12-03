@@ -29,7 +29,7 @@ BANNED = {
 
 
 def test_version_is_exposed() -> None:
-    assert glofas_ewds.__version__ == "0.5.0"
+    assert glofas_ewds.__version__ == "0.6.0"
     assert all(hasattr(glofas_ewds, name) for name in glofas_ewds.__all__)
 
 
