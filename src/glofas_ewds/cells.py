@@ -31,6 +31,7 @@ from typing import Final
 
 import numpy as np
 import numpy.typing as npt
+from limen_common import Point, haversine_m
 
 #: Grid step of GloFAS 4, in degrees.
 GRID_STEP: Final = 0.05
@@ -38,7 +39,10 @@ GRID_STEP: Final = 0.05
 ORIGIN_LAT: Final = -59.975
 ORIGIN_LON: Final = -180.025
 
-#: Longitude, latitude in degrees.
+#: Longitude, latitude in degrees: any pair, a plain tuple or a
+#: :class:`limen_common.Point` (the point every Limen library shares, longitude
+#: first). The functions here return a ``Point``; it is equal to the plain tuple
+#: and hashes the same, so dictionaries keyed by either read each other.
 Node = tuple[float, float]
 
 
@@ -52,21 +56,21 @@ def _axis(value: float, origin: float) -> float:
     return round(float(f(origin) + f(i) * f(GRID_STEP)), 3)
 
 
-def declared_cell(longitude: float, latitude: float) -> Node:
+def declared_cell(longitude: float, latitude: float) -> Point:
     """The cell Open-Meteo *declares* in its answer for a point.
 
     This is not the cell whose values it returns: see :func:`open_meteo_cell`.
     """
-    return _axis(longitude, ORIGIN_LON), _axis(latitude, ORIGIN_LAT)
+    return Point(_axis(longitude, ORIGIN_LON), _axis(latitude, ORIGIN_LAT))
 
 
-def open_meteo_cell(longitude: float, latitude: float) -> Node:
+def open_meteo_cell(longitude: float, latitude: float) -> Point:
     """The EWDS cell (lon, lat) whose values Open-Meteo returns for a point.
 
     The declared cell moved one step east.
     """
     lon, lat = declared_cell(longitude, latitude)
-    return round(lon + GRID_STEP, 3), lat
+    return Point(round(lon + GRID_STEP, 3), lat)
 
 
 def cell_indices(
@@ -91,23 +95,29 @@ def cell_indices(
     return iy, ix, inside
 
 
-def point_for_cell(cell: Node) -> Node:
+def point_for_cell(cell: Node) -> Point:
     """A point for which :func:`open_meteo_cell` gives ``cell``: its centre, one step west.
 
     The way back from a cell you found on a grid (a river, in a threshold
     file) to a node every reader of this package, and Open-Meteo, reads there.
     """
-    return round(cell[0] - GRID_STEP, 3), cell[1]
+    return Point(round(cell[0] - GRID_STEP, 3), cell[1])
+
+
+def km(a: Node, b: Node) -> float:
+    """Kilometres between two (lon, lat) points: :func:`limen_common.haversine_m`."""
+    return haversine_m(Point(*a), Point(*b)) / 1000.0
 
 
 def distance_km(a: Node, b: Node) -> float:
-    """Kilometres between two (lon, lat) points on a sphere of 6,371 km."""
-    lon1, lat1, lon2, lat2 = (math.radians(v) for v in (*a, *b))
-    h = (
-        math.sin((lat2 - lat1) / 2) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    )
-    return 2 * 6371.0 * math.asin(math.sqrt(h))
+    """Kilometres between two (lon, lat) points.
+
+    .. deprecated:: 0.6
+       Use :func:`limen_common.haversine_m` (metres); this alias goes in 0.7.
+       Since 0.6 it is that function, on the mean Earth radius of 6,371.0088
+       km instead of 6,371 km: 0.14 m more in 100 km.
+    """
+    return km(a, b)
 
 
 __all__ = [

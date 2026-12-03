@@ -17,7 +17,7 @@ everything as plain text: https://agentengineering.it/glofas-ewds/llms-full.txt
 ## Setup
 
 ```bash
-pip install glofas-ewds                    # pure functions; needs only numpy
+pip install glofas-ewds                    # pure functions; needs numpy and limen-common
 pip install "glofas-ewds[netcdf]"          # + read EWDS files and the official thresholds
 pip install "glofas-ewds[ewds,netcdf]"     # + download from the EWDS (cdsapi, an account)
 ```
@@ -53,7 +53,8 @@ The EWDS needs a free account, its key in `CDSAPI_URL` / `CDSAPI_KEY` or
 ```python
 from glofas_ewds import Facts, Store, check_text, credibility, local, trust
 
-folder = local.data_folder()  # $DATA_ROOT/glofas-ewds, else ~/.cache/glofas-ewds
+# $GLOFAS_EWDS_DATA_DIR, else $DATA_ROOT/glofas-ewds, else ~/.cache/glofas-ewds
+folder = local.data_folder()
 files = local.download_thresholds(folder)  # about 520 MB, once
 place = local.locate("Faenza", 11.88, 44.29, files)  # its river cell and thresholds
 local.fill_from_open_meteo([place], years=5)  # history and the newest forecast, no key

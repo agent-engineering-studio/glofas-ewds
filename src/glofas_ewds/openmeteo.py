@@ -5,7 +5,8 @@ minutes. The `Open-Meteo flood API <https://open-meteo.com/en/docs/flood-api>`_
 serves the same GloFAS 4 discharge with no key, point by point: the cell
 :func:`~glofas_ewds.cells.open_meteo_cell` names is the one whose values it
 returns (28 nodes out of 28 on 11 October 2026, and again every week in
-``live.yml``). This module asks it with the standard library alone.
+``live.yml``). This module asks it through :mod:`limen_common.http`, the retry
+policy every Limen library shares (``httpx`` is imported only when it asks).
 
 It is the small door, not the main one: a few nodes, a few years. The public
 API counts a call for every two weeks of every point (a node's two years are
@@ -20,13 +21,15 @@ from __future__ import annotations
 import json
 import time
 import urllib.parse
-import urllib.request
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from glofas_ewds.cells import Node
 from glofas_ewds.errors import GlofasEwdsError
+
+if TYPE_CHECKING:
+    import httpx
 
 FLOOD_API: Final = "https://flood-api.open-meteo.com/v1/flood"
 #: GloFAS 4 reanalysis (from 1984), then its forecast archive, then the forecast.
@@ -125,25 +128,52 @@ def parse_members(
     return out
 
 
-def fetch(url: str, *, timeout: float = 60.0, retries: int = 2, pause: float = 3.0) -> Any:
+def fetch(
+    url: str,
+    *,
+    timeout: float = 60.0,
+    retries: int = 2,
+    pause: float = 3.0,
+    client: httpx.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Any:
     """The JSON at ``url``; :class:`~glofas_ewds.errors.GlofasEwdsError` if it does not come.
 
-    A request that fails (a timeout, a dropped connection) is sent again up to
-    ``retries`` times, ``pause`` seconds apart.
+    The request goes through :func:`limen_common.http.send_sync`: a dropped
+    connection, a timeout, a 429 or a 5xx is sent again up to ``retries``
+    times, the wait doubling from ``pause`` seconds (a ``Retry-After`` is
+    honoured, never more than 30 s). Any other error status is an answer, not
+    a failure to retry: it raises with the reason Open-Meteo gives.
+    ``client`` is an ``httpx.Client`` you own (default: one for this call).
     """
     if not url.startswith(FLOOD_API):
         raise ValueError(f"not an Open-Meteo flood URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": "glofas-ewds"})
-    last: Exception | None = None
-    for attempt in range(retries + 1):
-        if attempt:
-            time.sleep(pause)
-        try:
-            with urllib.request.urlopen(request, timeout=timeout) as answer:
-                return json.loads(answer.read())
-        except (OSError, ValueError) as exc:
-            last = exc
-    raise GlofasEwdsError(f"Open-Meteo did not answer: {last}") from last
+    import httpx
+    from limen_common.http import RetryPolicy, send_sync
+
+    policy = RetryPolicy(retries=retries, backoff_s=pause)
+    own = client is None
+    session = client or httpx.Client(timeout=timeout, headers={"User-Agent": "glofas-ewds"})
+    try:
+        answer = send_sync(session, "GET", url, policy=policy, sleep=sleep)
+    except httpx.TransportError as exc:
+        raise GlofasEwdsError(f"Open-Meteo did not answer: {exc}") from exc
+    finally:
+        if own:
+            session.close()
+    try:
+        payload = json.loads(answer.content)
+    except ValueError:
+        payload = None
+    if answer.status_code >= 400:
+        reason = payload.get("reason") if isinstance(payload, dict) else None
+        raise GlofasEwdsError(
+            f"Open-Meteo did not answer: HTTP {answer.status_code}"
+            + (f", {reason}" if reason else "")
+        )
+    if payload is None:
+        raise GlofasEwdsError("Open-Meteo did not answer: not JSON")
+    return payload
 
 
 __all__ = [

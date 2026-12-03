@@ -5,6 +5,7 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 import pytest
+from limen_common import Level, Point, Reliability, haversine_m
 
 from glofas_ewds import (
     KNOWN_FLOODS,
@@ -26,6 +27,17 @@ LAMONE = {(11.875, 44.275): 49.2, (11.925, 44.275): 50.4, (11.925, 44.325): 3.0}
 def test_distance_is_in_kilometres() -> None:
     assert distance_km((11.0, 44.0), (11.0, 45.0)) == pytest.approx(111.19, abs=0.05)
     assert distance_km(FAENZA, FAENZA) == 0.0
+    # The deprecated name is limen_common.haversine_m, in km.
+    far = ((11.0, 44.0), (16.8, 40.4))
+    assert distance_km(*far) == haversine_m(Point(*far[0]), Point(*far[1])) / 1000
+
+
+def test_cells_are_limen_common_points_equal_to_plain_tuples() -> None:
+    cell = open_meteo_cell(*FAENZA)
+    assert isinstance(cell, Point)
+    assert isinstance(point_for_cell(cell), Point)
+    assert cell == (cell.lon, cell.lat)
+    assert {(cell.lon, cell.lat): 1}[cell] == 1
 
 
 def test_point_for_cell_is_the_way_back() -> None:
@@ -162,3 +174,18 @@ def test_threshold_window_is_the_positive_cells_within_the_radius(tmp_path: Path
     river = nearest_river(wide, *FAENZA)
     assert river is not None
     assert river.cell == (11.875, 44.275)
+
+
+def test_trust_on_the_shared_scale_keeps_its_word() -> None:
+    for river in (_river(5211.4), _river(153.0), _river(49.2), _river(5211.4, FAR_KM + 1)):
+        found = trust(river)
+        common = found.common()
+        assert isinstance(found.level, Level)
+        assert common.measured and common.level == found.level
+        assert common.reasons[-1].startswith(
+            f"GloFAS reached the 2-year flow in {found.seen} of {found.known} known floods"
+        )
+    assert trust(_river(153.0)).common().reasons[0] == REASONS["medium_river"]
+    nothing = trust(None).common()
+    assert nothing == Reliability.not_measured(REASONS["no_river"])
+    assert nothing.level == Level.NONE

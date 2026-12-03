@@ -71,7 +71,7 @@ readers that get those right.
 | 🗳️ | **What stands behind a forecast**: `credibility` counts the members and the runs that agree, as facts, with no verdict |
 | 🤖 | **Facts for assistants**: `Facts`, `ANSWER_RULES` and `check_text`: the numbers come from the data, a model may explain them, never invent them |
 | 🏛️ | **A page for a municipality**: the river, its history, the forecast and its return period, from data already on disk |
-| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy; `cdsapi` and `netCDF4` are extras |
+| 🧪 | **Pure where it can be**: `import glofas_ewds` needs only numpy and [limen-common](https://github.com/agent-engineering-studio/limen-common); `cdsapi` and `netCDF4` are extras |
 
 ## What it sees, and what it does not
 
@@ -131,7 +131,7 @@ glofas-ewds facts faenza --about forecast
 ECMWF, no account), finds the river cell of the place on them, and asks the
 public Open-Meteo flood API for five years of history and the newest forecast
 with its 51 members. Everything goes to a **store** on disk
-(`$DATA_ROOT/glofas-ewds`, else `~/.cache/glofas-ewds`); every command after
+(`$GLOFAS_EWDS_DATA_DIR`, else `$DATA_ROOT/glofas-ewds`, else `~/.cache/glofas-ewds`); every command after
 that reads the store, not the network.
 
 ```text
@@ -537,7 +537,7 @@ download; the official index to compare it with is here.
 | `Facts(store)` `.places()` `.river()` `.discharge()` `.forecast()` `.summary()` | the numbers an assistant or a page may quote, with source and age |
 | `check_text(text, facts)` | the numbers of a text that are not in the facts |
 | `openmeteo.flood_url`, `parse_daily`, `parse_members`, `fetch` | the same GloFAS 4 numbers from Open-Meteo, with no key |
-| `point_for_cell(cell)`, `distance_km(a, b)` | the node that reads a cell; kilometres between two points |
+| `point_for_cell(cell)`, `distance_km(a, b)` | the node that reads a cell; kilometres between two points (deprecated: `limen_common.haversine_m`) |
 | `candidate_runs(today, latest_saved=None)` | the forecast runs worth trying, newest first |
 | `GlofasEwdsError` | the package's exception |
 
