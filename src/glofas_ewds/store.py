@@ -23,7 +23,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Final
 
-from glofas_ewds.cells import Node, distance_km, point_for_cell
+from glofas_ewds.cells import Node, km, point_for_cell
 from glofas_ewds.errors import GlofasEwdsError
 from glofas_ewds.rivers import River
 
@@ -207,7 +207,7 @@ class Store:
 
     def nearest(self, longitude: float, latitude: float) -> tuple[Place, float] | None:
         """The stored place nearest a point, and its distance in km; ``None`` if empty."""
-        found = [(p, distance_km((longitude, latitude), (p.lon, p.lat))) for p in self.places()]
+        found = [(p, km((longitude, latitude), (p.lon, p.lat))) for p in self.places()]
         return min(found, key=lambda pk: pk[1]) if found else None
 
 

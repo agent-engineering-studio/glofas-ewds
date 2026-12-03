@@ -22,11 +22,15 @@ itself, from 1979, and is what to use for anything you publish.
 from __future__ import annotations
 
 import os
-import urllib.request
-from collections.abc import Callable, Iterable, Mapping, Sequence
+import time
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
+
+from limen_common import data_dir
+from limen_common.paths import env_name
 
 from glofas_ewds import openmeteo
 from glofas_ewds.cells import Node
@@ -46,6 +50,8 @@ from glofas_ewds.thresholds import (
 DATA_ROOT: Final = "DATA_ROOT"
 #: The name of this library's folder under the data root.
 FOLDER: Final = "glofas-ewds"
+#: The environment variable that moves this library's folder alone: ``GLOFAS_EWDS_DATA_DIR``.
+DATA_DIR: Final = env_name(FOLDER)
 #: The first day of Open-Meteo's GloFAS 4 reanalysis (measured on 28 November 2026).
 OPEN_METEO_FIRST_DAY: Final = date(1997, 1, 1)
 #: Years of history asked from Open-Meteo by default: about 130 of its calls per place.
@@ -63,12 +69,19 @@ Fetch = Callable[[str], Any]
 
 
 def data_folder(folder: Path | str | None = None) -> Path:
-    """Where the data of this library are: ``folder``, else ``$DATA_ROOT/glofas-ewds``,
-    else ``~/.cache/glofas-ewds``."""
-    if folder is not None:
-        return Path(folder)
-    root = os.environ.get(DATA_ROOT)
-    return Path(root) / FOLDER if root else Path.home() / ".cache" / FOLDER
+    """Where the data of this library are, in this order:
+
+    1. ``folder``;
+    2. ``$GLOFAS_EWDS_DATA_DIR``: this library alone somewhere else;
+    3. ``$DATA_ROOT/glofas-ewds``: the root shared with Limen and the sister libraries;
+    4. ``~/.cache/glofas-ewds``.
+
+    2 and 3 are the rule of every Limen library (:func:`limen_common.data_dir`);
+    4 stays this library's own, so a folder filled before keeps being read.
+    """
+    if folder is not None or os.environ.get(DATA_DIR) or os.environ.get(DATA_ROOT):
+        return data_dir(FOLDER, folder).expanduser()
+    return Path.home() / ".cache" / FOLDER
 
 
 def threshold_files(folder: Path, periods: Sequence[int] = RETURN_PERIODS) -> dict[int, Path]:
@@ -85,7 +98,9 @@ def download_thresholds(
     """The official threshold files under ``folder``; one already there is not asked again.
 
     About 173 MB each. ``opener`` opens a URL as a readable stream (default:
-    ``urllib``); a download that fails leaves no file behind.
+    ``httpx``, with the retry policy of :mod:`limen_common.http`: a dropped
+    connection, a 429 or a 5xx is asked again); a download that fails leaves
+    no file behind.
     """
     files = threshold_files(folder, periods)
     for years, path in files.items():
@@ -105,9 +120,57 @@ def download_thresholds(
     return files
 
 
-def _open(url: str) -> Any:
-    request = urllib.request.Request(url, headers={"User-Agent": "glofas-ewds"})
-    return urllib.request.urlopen(request, timeout=600)
+@contextmanager
+def _open(
+    url: str,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+    transport: Any = None,
+) -> Iterator[Any]:
+    """``url`` as a stream with ``read(n)``, opened with the shared retry policy.
+
+    The retry covers getting the answer; an error while reading the body is
+    an ``OSError``, so the caller drops the partial file.
+    """
+    import httpx
+    from limen_common.http import RetryPolicy
+
+    policy = RetryPolicy()
+    headers = {"User-Agent": "glofas-ewds"}
+    with httpx.Client(
+        timeout=600, headers=headers, follow_redirects=True, transport=transport
+    ) as client:
+        for attempt in range(policy.retries + 1):
+            last = attempt == policy.retries
+            try:
+                with client.stream("GET", url) as answer:
+                    if not last and policy.should_retry(answer):
+                        pause = policy.wait(attempt, answer)
+                    elif answer.status_code >= 400:
+                        raise OSError(f"HTTP {answer.status_code}")
+                    else:
+                        yield _Body(answer.iter_bytes(1 << 20))
+                        return
+            except httpx.TransportError as exc:
+                if last:
+                    raise OSError(str(exc)) from exc
+                pause = policy.wait(attempt)
+            sleep(pause)
+
+
+class _Body:
+    """A body read as ``read(n)``, its ``httpx`` errors as ``OSError``."""
+
+    def __init__(self, chunks: Iterator[bytes]) -> None:
+        self._chunks = chunks
+
+    def read(self, _size: int = -1) -> bytes:
+        import httpx
+
+        try:
+            return next(self._chunks, b"")
+        except httpx.HTTPError as exc:
+            raise OSError(str(exc)) from exc
 
 
 def locate(
@@ -285,6 +348,7 @@ def save_all(store: Store, places: Sequence[Place]) -> list[Path]:
 
 
 __all__ = [
+    "DATA_DIR",
     "DATA_ROOT",
     "EWDS_FORECAST",
     "EWDS_HISTORY",

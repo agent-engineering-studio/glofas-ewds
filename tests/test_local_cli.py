@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import httpx
 import netCDF4
 import numpy as np
 import pytest
@@ -71,9 +72,14 @@ class FakeOpenMeteo:
 
 def test_data_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv("DATA_ROOT", raising=False)
+    monkeypatch.delenv("GLOFAS_EWDS_DATA_DIR", raising=False)
     assert local.data_folder() == Path.home() / ".cache" / "glofas-ewds"
     monkeypatch.setenv("DATA_ROOT", str(tmp_path))
     assert local.data_folder() == tmp_path / "glofas-ewds"
+    assert local.data_folder(tmp_path / "mine") == tmp_path / "mine"
+    monkeypatch.setenv("GLOFAS_EWDS_DATA_DIR", str(tmp_path / "alone"))
+    assert local.DATA_DIR == "GLOFAS_EWDS_DATA_DIR"
+    assert local.data_folder() == tmp_path / "alone"
     assert local.data_folder(tmp_path / "mine") == tmp_path / "mine"
 
 
@@ -250,24 +256,102 @@ def test_open_meteo_urls_and_answers() -> None:
         openmeteo.fetch("https://example.org/")
 
 
-def test_fetch_reads_json_or_says_it_did_not_come(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Answer(io.BytesIO):
-        def __enter__(self) -> Answer:
-            return self
+def _client(handler: Any) -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(handler))
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda *_, **__: Answer(b'{"daily": {}}'))
-    assert openmeteo.fetch(openmeteo.FLOOD_API + "?x=1") == {"daily": {}}
+
+def test_fetch_reads_json_or_says_it_did_not_come() -> None:
+    url = openmeteo.FLOOD_API + "?x=1"
+    ok = _client(lambda r: httpx.Response(200, json={"daily": {}}))
+    assert openmeteo.fetch(url, client=ok) == {"daily": {}}
 
     calls: list[int] = []
 
-    def down(*_: Any, **__: Any) -> Any:
+    def down(request: httpx.Request) -> httpx.Response:
         calls.append(1)
-        raise OSError("timed out")
+        raise httpx.ConnectTimeout("timed out", request=request)
 
-    monkeypatch.setattr("urllib.request.urlopen", down)
+    waits: list[float] = []
     with pytest.raises(GlofasEwdsError, match="did not answer: timed out"):
-        openmeteo.fetch(openmeteo.FLOOD_API + "?x=1", pause=0)
+        openmeteo.fetch(url, client=_client(down), sleep=waits.append)
     assert len(calls) == 3  # the request, then two more tries
+    assert waits == [3.0, 6.0]  # the shared policy: the wait doubles
+
+
+def test_fetch_retries_a_busy_server_but_not_a_wrong_request() -> None:
+    url = openmeteo.FLOOD_API + "?x=1"
+    answers = iter([httpx.Response(503), httpx.Response(200, json={"daily": {}})])
+    assert openmeteo.fetch(url, client=_client(lambda r: next(answers)), sleep=lambda s: None) == {
+        "daily": {}
+    }
+
+    calls: list[int] = []
+
+    def wrong(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(400, json={"error": True, "reason": "bad date"})
+
+    with pytest.raises(GlofasEwdsError, match="HTTP 400, bad date"):
+        openmeteo.fetch(url, client=_client(wrong))
+    assert len(calls) == 1
+    with pytest.raises(GlofasEwdsError, match="not JSON"):
+        openmeteo.fetch(url, client=_client(lambda r: httpx.Response(200, text="<html>")))
+    with pytest.raises(GlofasEwdsError, match=r"HTTP 502$"):
+        openmeteo.fetch(url, retries=0, client=_client(lambda r: httpx.Response(502)))
+
+
+def test_fetch_opens_and_closes_its_own_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    made: list[httpx.Client] = []
+    real = httpx.Client
+
+    def client(**kwargs: Any) -> httpx.Client:
+        made.append(real(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=[]))))
+        assert kwargs["headers"] == {"User-Agent": "glofas-ewds"}
+        return made[-1]
+
+    monkeypatch.setattr(httpx, "Client", client)
+    assert openmeteo.fetch(openmeteo.FLOOD_API + "?x=1") == []
+    assert made[0].is_closed
+
+
+def test_open_streams_with_the_shared_retry_policy(tmp_path: Path) -> None:
+    answers = iter([httpx.Response(503), httpx.Response(200, content=b"x" * 10)])
+    waits: list[float] = []
+    transport = httpx.MockTransport(lambda r: next(answers))
+    with local._open("https://example.org/f", sleep=waits.append, transport=transport) as body:
+        assert body.read(4) == b"x" * 10
+        assert body.read(4) == b""
+    assert waits == [1.0]
+
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    with (
+        pytest.raises(OSError, match="refused"),
+        local._open(
+            "https://example.org/f", sleep=lambda s: None, transport=httpx.MockTransport(down)
+        ),
+    ):
+        pass  # pragma: no cover
+    with (
+        pytest.raises(OSError, match="HTTP 404"),
+        local._open(
+            "https://example.org/f",
+            transport=httpx.MockTransport(lambda r: httpx.Response(404)),
+        ),
+    ):
+        pass  # pragma: no cover
+
+
+def test_a_broken_body_is_an_os_error() -> None:
+    def chunks() -> Any:
+        yield b"x"
+        raise httpx.ReadError("reset")
+
+    body = local._Body(chunks())
+    assert body.read() == b"x"
+    with pytest.raises(OSError, match="reset"):
+        body.read()
 
 
 # --- the command line ------------------------------------------------------

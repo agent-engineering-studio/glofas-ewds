@@ -24,7 +24,7 @@ from typing import Any, Final
 import numpy as np
 
 from glofas_ewds._netcdf import netcdf4
-from glofas_ewds.cells import Node, cell_indices, distance_km, open_meteo_cell
+from glofas_ewds.cells import Node, cell_indices, km, open_meteo_cell
 from glofas_ewds.errors import GlofasEwdsError
 
 #: Where ECMWF publishes the file of each return period.
@@ -110,7 +110,7 @@ def threshold_window(
     out: dict[Node, float] = {}
     for i, j in zip(*np.nonzero(np.isfinite(block) & (block > 0)), strict=True):
         cell = (round(float(lons[c0 + j]), 3), round(float(lats[r0 + i]), 3))
-        if distance_km(here, cell) <= radius_km:
+        if km(here, cell) <= radius_km:
             out[cell] = float(block[i, j])
     return out
 

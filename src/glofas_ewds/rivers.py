@@ -22,7 +22,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
-from glofas_ewds.cells import Node, distance_km, open_meteo_cell
+from glofas_ewds.cells import Node, km, open_meteo_cell
 
 #: How far from a place its river is looked for, in kilometres.
 RIVER_RADIUS_KM: Final = 10.0
@@ -68,9 +68,9 @@ def nearest_river(
     """
     here = (longitude, latitude)
     near = {
-        cell: (size, distance_km(here, cell))
+        cell: (size, km(here, cell))
         for cell, size in sizes.items()
-        if size > 0 and distance_km(here, cell) <= radius_km
+        if size > 0 and km(here, cell) <= radius_km
     }
     if not near:
         return None

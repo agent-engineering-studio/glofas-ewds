@@ -22,6 +22,7 @@ classifiers = [
 ]
 keywords = ["glofas", "copernicus", "ewds", "river discharge", "flood", "fire weather index", "cems"]
 dependencies = [
+    "limen-common[http]>=0.1.1",
     "numpy>=2.0",
 ]
 

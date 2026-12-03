@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The library now depends on [limen-common](https://github.com/agent-engineering-studio/limen-common)
+  (`limen-common[http]>=0.1.1`), the building blocks shared by the Limen
+  libraries. `import glofas_ewds` still loads only numpy and limen-common:
+  `httpx` is imported when a request is sent. ([#15])
+- `openmeteo.fetch` asks through `limen_common.http.send_sync`. Retried: a
+  dropped connection, a timeout, 429, 500, 502, 503, 504; the wait doubles
+  from `pause` (3 s, then 6 s; before, 3 s each time), a `Retry-After` is
+  honoured, no wait is longer than 30 s. **No longer retried**: any other
+  error status (a 400 now raises at once, with Open-Meteo's `reason`) and an
+  answer that is not JSON. New keyword arguments `client` (an `httpx.Client`
+  of yours) and `sleep`.
+- The threshold files are downloaded with `httpx` and the same retry policy
+  (before: `urllib`, no retry); a download that fails still leaves no file.
+- `local.data_folder()` follows `limen_common.data_dir`:
+  `GLOFAS_EWDS_DATA_DIR` (new, `local.DATA_DIR`) moves this library's folder
+  alone, before `$DATA_ROOT/glofas-ewds`. Without either it is still
+  `~/.cache/glofas-ewds`, so a folder already filled keeps being read.
+- `declared_cell`, `open_meteo_cell` and `point_for_cell` return a
+  `limen_common.Point` (lon, lat): equal to the plain tuple and hashed the
+  same, so stores and dictionaries keyed by tuples read it unchanged. `Node`
+  stays the type of any (lon, lat) pair.
+- Distances are `limen_common.haversine_m`: mean Earth radius 6,371.0088 km
+  instead of 6,371 km (0.14 m more in 100 km).
+- `Trust.level` is a `limen_common.Level` (a `str` equal to `good`, `fair`,
+  `poor`, `none`, as before).
+
+### Added
+
+- `Trust.common()`: the trust of a node as a `limen_common.Reliability`. Not
+  measured where GloFAS models no river; otherwise the score where the shared
+  scale starts the same word (0.7, 0.4, 0.0), so the level is unchanged, with
+  the reasons and the record of known floods as sentences.
+
+### Deprecated
+
+- `distance_km` (use `limen_common.haversine_m`, in metres). It goes in 0.7.
+
+[#15]: https://github.com/agent-engineering-studio/glofas-ewds/issues/15
+
 ## [0.5.0] - 2026-11-29
 
 > The library handles data only: it no longer serves a protocol. An
